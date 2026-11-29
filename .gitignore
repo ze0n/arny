@@ -1,0 +1,57 @@
+# data and model caches — never commit
+data/raw/
+data/cache/
+data/models/
+*.npy
+*.npz
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.tar.gz
+*.zip
+*.parquet
+*.cif
+*.pdb
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# notebooks output stripping is manual; keep checkpoints out
+notebooks/**/*-checkpoint.ipynb
+
+# secrets
+.env
+.env.*
+*.pem
+*.key
+credentials*
+aws_config
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# scratch
+scratch/
+tmp/
+out/
+wandb/
+
+# runs/: keep the experiment log and docs, ignore the heavy artifacts
+runs/*
+!runs/README.md
+!runs/log.csv
+
+# downloaded papers (open access, not committed)
+papers/*.pdf

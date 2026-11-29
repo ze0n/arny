@@ -1,0 +1,750 @@
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+Designing molecular RNA switches with
+
+Restricted Boltzmann machines
+
+1234567890():,; 1234567890():,;
+
+Received: 8 May 2024 Accepted: 29 October 2025
+Check for updates
+
+Jorge Fernandez-de-Cossio-Diaz 1,2,5, Pierre Hardouin3,5, Francois-Xavier Lyonnet du Moutier 3, Andrea Di Gioacchino 1, Bertrand Marchand 4, Yann Ponty 4, Bruno Sargueil 3 , Rémi Monasson 1 & Simona Cocco 1
+Riboswitches are structured allosteric RNA molecules that change conformation upon metabolite binding, triggering a regulatory response. Here we focus on the de novo design of riboswitch-like aptamers, the core part of the riboswitch undergoing structural changes. We use Restricted Boltzmann machines (RBM) to learn generative models from homologous sequence data. We ﬁrst verify, on four different riboswitch families, that RBM-generated sequences correctly capture the conservation, covariation and diversity of natural aptamers. The RBM model is then used to design new SAM-I riboswitch aptamers. To experimentally validate the properties of the structural switch in designed molecules, we resort to chemical probing (SHAPE and DMS), and develop a tailored analysis pipeline adequate for high-throughput tests of diverse sequences. We probe a total of 476 RBM-designed and 201 natural sequences. Designed molecules with high RBM scores, with 20% to 40% divergence from any natural sequence, display ≈ 30% success rate of responding to SAM with a structural switch similar to their natural counterparts. We show how the capability of the designed molecules to switch conformation is connected to ﬁne energetic features of their structural components.
+
+Riboswitches are regulatory RNA elements found mostly in bacterial and in some eukaryotic messenger RNAs. Usually located upstream of coding sequences, they modulate the expression of the downstream gene at the transcriptional or translation level in the presence of a speciﬁc metabolite1–4; some riboswitches placed within genes even regulate alternative splicing5. In order to perform their function, these RNA motifs switch between two stable conformations in response to binding of their cognate metabolite to the aptamer domain of the riboswitch (Fig. 1). This change of conformation, in turn, affects the expression platform, where the regulation signals are located. Understanding how the aptamer domain by itself is able to implement a
+
+structural switch in response to the ligand, and how this is encoded in the sequence, is an important step towards the characterization of the full riboswitch regulation.
+The sequence-to-function mapping of structured RNAs is a complex problem. In the course of evolution, sequence patterns necessary for function are conserved, suggesting that large sequence datasets can shed light on this mapping. Comparative analysis of homologous RNA sequences collected in Multiple Sequence Alignments (MSA)6 have been successful to predict secondary RNA structures, tertiary structural motifs, and even the entire three dimensional architecture of complex RNA7–12. Covariation analysis has also been used to predict
+
+1CNRS UMR 8023, Laboratory of Physics of the Ecole Normale Supérieure & PSL Research, Sorbonne Université, Paris, France. 2Institut de Physique Théorique, Université Paris-Saclay, CNRS, CEA, Gif-sur-Yvette, France. 3CNRS UMR 8038, CitCoM, Université de Paris, Paris, France. 4CNRS UMR 7161, LIX, Ecole Polytechnique, Institut Polytechnique de Paris, Palaiseau, France. 5These authors contributed equally: Jorge Fernandez-de-Cossio-Diaz, Pierre Hardouin.
+e-mail: bruno.sargueil@parisdescartes.fr; remi.monasson@phys.ens.fr; simona.cocco@phys.ens.fr
+
+Nature Communications | (2025)16:11223
+
+1
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+Fig. 1 | Structure, regulatory function, and sequence conservation of the aptamer domain of the SAM-I riboswitch, acting at a transcriptional level. A In absence of SAM, the P1 helix of the aptamer domain is unpaired, leaving the 3′-end free to pair with the anti-terminator segment of the expression platform. This conformation is incompatible with the terminator motif, resulting in transcription of the downstream gene (ON state). B SAM (represented by the purple hexagon) is captured in a groove contacting several sites around the central four-way junction. In the bound-state conformation, the P1 helix is fully base-paired. The expression platform is then free to form a Rho-independent terminator hairpin, which stops
+
+transcription of the nascent RNA, thus blocking the expression of a downstream gene (OFF state). The ﬁgure also shows several structural elements of the consensus secondary structure of the aptamer domain, including helices P1, P2, P3, P4, and a pseudoknot (Pk) in red. Other sites of interest participating in tertiary contacts (dashed lines) in response to SAM are highlighted in bold, including SAM contacts and base-triples. Secondary structure plots are obtained with VARNA93. C Sequence conservation logo of aligned homologs of the SAM-I riboswitch aptamer domain family (RF00162 on Rfam). Gaps are indicated by the character “⊟”.
+
+pseudoknots and other tertiary contacts from statistical couplings inferred from conservation and covariation across the MSA columns13,14, or by including positive and negative evolutionary information such as in the Cascade covariation Folding Algorithm (CacoFold)15. Machine learning approaches have recently shown promising results in RNA structure prediction. Among them Rosetta FARFAR216 uses Monte-Carlo-based fragment assembly methods and can be aided by geometric deep learning approaches such as ARES17 to score putative structures. DeepFoldRNA18 signiﬁcantly outperformed the state-of-the-art tertiary structure prediction from sequence only. Although these approaches look promising, AlphaFold-level accuracies19 (for proteins) are not yet reached in RNA structure prediction20,21.
+The mirroring problem of designing RNA sequences capable of folding in a particular target structure or of performing a desired function has also long been investigated. One successful approach is based on directed evolution (SELEX). RNA sequences are selected from
+
+an initial random library to optimize a target function, such as the switching dynamics for bistable aptamers22. Models trained on such data are capable of classifying sequences according to their functionality and of extracting key sequence-features for the desired function23–27. Classiﬁers have been used downstream of random mutagenesis to ﬁlter out good sequences, but this approach only works if the libraries already contain good candidates. In parallel, much effort has been devoted to the rational design of secondary structures, in particular with minimum free energy approaches28,29. However, due to algorithmic complexity9,30, those approaches often ignore pseudoknots and other tertiary contacts known to be essential for the function of some RNAs, such as riboswitches or ribozymes.
+To date, building generative models effective in designing RNA sequences with tertiary structural targets remains a challenging problem. From this point of view, riboswitches, in addition to their fundamental interest in biology and relevance for the RNA world hypothesis5, offer a difﬁcult design problem, as their sequences
+
+Nature Communications | (2025)16:11223
+
+2
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+Fig. 2 | RNA generative modeling with RBM and experimental validation. A A Restricted Boltzmann machines (RBM), with the visible layer carrying nucleotides A, C, G, U, or—(alignment gap symbol), and a hidden layer extracting features. The two layers are connected by weights. B The RBM is trained by maximization of a regularized likelihood, see Eq. S4. A gradient term increases the probability of regions in sequence space populated by data, automatically discovering features desirable for functional sequences (blue), while an opposite gradient term lowers the probability of regions void of data (red). The RBM may also assign large probability to potentially interesting sequences not covered by data (teal). C The model can be sampled to generate novel sequences that may signiﬁcantly differ from the natural ones (teal). D Hidden units extract latent features (nucleic-acid motifs) through the weights. Weight values, either positive or negative, are shown above or below the zero-weight horizontal bar in the logo plots, see Methods. Combining these motifs together allows RBM to design functional RNA sequences.
+
+E The RBM is able to model complex interactions along the RNA sequence. Here, a hidden unit interacting with three visible units is highlighted. After marginalizing over hidden-unit conﬁgurations, effective interactions arise between the visible sites, see Eq. (5). Here we represent schematically a three-body interaction, arising from the three weights onto the marginalized hidden unit. F Designed sequences are tested experimentally with chemical probing approaches. Reactivities of sites to the probes may differ when SAM is absent or present (top); difference in reactivities between the two conditions is informative about structural changes (bottom). G Distributions of reactivities obtained with SHAPE-MaP slightly differ for paired and unpaired nucleotides. Statistical resolution of global structural changes triggered by SAM can then be enhanced by aggregating multiple sites. Inset: distributions over 24 sites, see Methods, section “Statistical analysis of reactivities” and Supplementary Figs. S25, S39.
+
+encode not only two conformational structures but also a metabolitemediated switching mechanism between them. In the present work, we address this challenging issue and show how to design functional RNA switches (albeit devoid of expression platform) from natural sequence data.
+One of the largest identiﬁed groups of riboswitches recognize Sadenosyl-methionine (SAM) as their effector metabolite31,32. While six different SAM binding structural motifs have been identiﬁed, this study focuses on those harboring type I SAM aptamers (SAM-I)33. Figure 1A shows the secondary structure of the aptamer domain in absence of SAM, where transcription is allowed (ON state), while panel B depicts the structure when SAM is bound and transcription continuation is prevented (OFF state). Upon SAM binding, the aptamer cooperatively folds into the closed structure characterized by the stabilization of P1, three triple base pairs and a pseudoknot (red in the ﬁgure)34. The closed state of the aptamer is stabilized by direct tertiary contacts between SAM and speciﬁc nucleotides forming the SAM binding pocket31,35.
+Hereafter, we employ Restricted Boltzmann machines (RBM), a two-layer generative neural network to design new SAM aptamers (Fig. 2A). RBMs have recently been shown to provide interpretable models of proteins in various contexts36–39, with application to design26,40. By learning the sequence statistics of the SAM-I riboswitch
+
+family, the RBM models the constraints that enable aptamers to adopt the correct secondary structure, form tertiary contacts and effect a conformational switch in response to SAM presence.
+The RBM model was used to design 476 sequences, which we experimentally tested with SHAPE-MaP and DMS, two chemical probing methods giving information about paired and unpaired residues in the structures. Comparison of the reactivity proﬁles in the presence or absence of SAM allows us to assess the effectiveness of the structural switch for each tested molecule. This high-throughput analysis is made possible by the introduction of an automated Bayesian analysis of the SHAPE and DMS reactivity proﬁles. Our results for RBM-generated aptamers are compared to experiments on 201 natural sequences, and 58 sequences designed by RFAM Covariance Models, another generative model capturing local conservation and secondary-structure covariation only.
+Results
+Our pipeline is described in Fig. 2 and includes: sequence data acquisition from Rfam41, training and sampling the RBM to design artiﬁcial SAM-I aptamers, experimental characterization of SAM-induced conformational switch in natural and designed sequences by chemical probing (SHAPE42,43 and DMS44), and statistical analysis of the measured reactivities.
+
+Nature Communications | (2025)16:11223
+
+3
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+Fig. 3 | Interpretation of RBM extracted features. A Contact map based on the epistatic scores for nucleotide pairs computed with the RBM36. The highest epistatic scores correspond to major secondary and tertiary contacts of the SAMbound aptamer structure, shown in the inset. B, C Sequence logos of the weights wiμ(vi) attached to exemplary hidden units (#1 and #2) of the RBM, selected by having the highest weight norms. Each letter size in the logo is proportional to the corresponding weight, see Fig. 2D and refs. 36,94. Sites are colored according to the secondary structure element they belong to, including the paired (P) helices P1 (light purple), P2 (green), P3 (yellow), and P4 (teal). Sites participating in the pseudoknot (Pk) are also highlighted (red dashed box). In hidden unit #1, WatsonCrick complementarity along P1 (e.g., site 8 with 101) is favored, in agreement with
+
+base pairing of these positions at the 5′ and 3′ ends of the P1 helix. The same unit also puts weights on complementarity along the pseudoknot (e.g., sites 25–28 with 77–80), helping stabilize this tertiary contact. The fact that these complementarity constraints, belonging to different structural motifs, are enforced by the same unit, suggests that P1 and the pseudoknot stabilize in a concerted manner (c.f. Fig. 1) in response to SAM. Hidden unit #2, on the other hand, places signiﬁcant weight in the complementarity between sites 81 and 97, stabilizing P4 and along various P3 sites, favoring a dichotomy between stabilizing complementarity or deletions in this segment. Indeed, some natural sequences lack a hairpin loop at P3 (sites 50–64), consistently with a negative activation of h.u. #2.
+
+Generative models of SAM riboswitch aptamers We train an RBM (Fig. 2A, B) on a MSA of natural homologs of the aptamer domain of SAM-I riboswitches, gathered from the Rfam41 database (Rfam ID: RF00162). RBM are energy-based generative models, that once trained, deﬁne a score, −Eeff(v), over all possible sequences v. Sequences with high scores (equivalently, low energies) are then “good” ﬁts to the family, according to the model. Artiﬁcial sequences of high score can be generated by sampling the resulting Boltzmann measure, PRBMðvÞ / eÀEeff ðvÞ, see Fig. 2C and “Methods” for details.
+The weights between visible units, carrying the RNA sequence, and hidden units, extract latent factors of variation in the data (Fig. 2D). After marginalization over those latent variables, effective interactions between pairs of residues can be computed36, deﬁning epistatic scores between sites (Fig. 2E and Supplementary Eq. S12 for precise deﬁnition). Pairs of sites with large epistatic scores correspond
+
+to major secondary and tertiary contacts in folded aptamers, see heatmap in Fig. 3A. Interestingly, epistatic scores at P1 are weaker than in other helices, reﬂecting the ﬂexibility of P1, which is able to open or close in concert with SAM binding (Fig. 1). The pseudoknot is also correctly identiﬁed (red in Fig. 3A), proving the capability of RBM to identify tertiary motifs. Besides structural contacts, the RBM hidden units capture extended motifs, most likely relevant for tertiary structure formation and SAM binding, see weights in Fig. 3B, C.
+We then evaluate the sequences designed by the RBM by comparing their scores to the ones of natural sequences and sequences designed by Covariance Models (CM). CM capture the conservation of residues along the sequence, as well as correlations due to the complementarity of base pairs in the secondary structure45, but are unable to model tertiary motifs (such as pseudoknots). As Rfam sequence alignments46 are based on CM6, our ﬁrst baseline model for RF00162
+
+Nature Communications | (2025)16:11223
+
+4
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+Fig. 4 | Sequence generative models. A Scatter plot of rCM scores (x-axis) vs. RBM scores (y-axis), for natural sequences (gray), rCM sampled sequences (red), and RBM sampled sequences (blue). A threshold at RBM score = 300 (orange dashed line) separates the majority of rCM generated sequences from the majority of RBM and natural sequences. B Projection of natural MSA sequences (seed + hits) onto the top two principal components of the MSA correlation matrix (gray). The largest taxonomic groups (with >100 member sequences) are highlighted in colors. Taxonomic annotations were obtained from NCBI. C Projection of RBM generated
+
+sequences (in blue) on the top two principal components of the MSA, with the natural sequences in the background (gray). D Projection of rCM generated sequences (in red) on the top two principal components of the MSA, with the natural sequences in the background (gray). E Projection of all probed sequences on the top two principal components of the MSA, with the natural sequences shown in background (gray). The 301 probed sequences in the ﬁrst experimental batch are colored by their origin: Natural (black), rCM (red), and RBM (blue).
+
+was directly downloaded from Rfam (Methods) and will be referred to as Rfam CM (rCM) in the following.
+In Fig. 4A, we show a scatter plot of rCM vs RBM scores for natural, RBM- and CM-generated sequences. RBM-generated sequences have rCM scores comparable to the natural ones, indicating that RBM samples satisfy the constraints imposed by the rCM model to the same extent as natural sequences. Moreover, RBM samples have RBM scores comparable to natural sequences, while rCM samples have signiﬁcantly smaller scores, suggesting that the RBM impose further constraints beyond those captured by rCM, such as tertiary contacts (e.g., pseudoknot), which could be important for the aptamer function. We also check that R-scape9 supports signiﬁcant covariation across pseudoknot sites for RBM samples, contrary to rCM samples as expected (see Supplementary Section E for details). In addition, RBM recapitulates several statistical properties of natural sequences in the MSA, including conservation, covariation, distribution of lengths, and
+
+distributions of Hamming distances between sequences (see Supplementary Section B and Supplementary Figs. S2 and S3).
+Next, we carry out principal component analysis (PCA) of the natural MSA. The top principal component (PC) captures a mode of variation associated to deletion of the P4 helix, as can be seen from the large number of gaps in this region (Supplementary Fig. S5). Figure 4B shows the projections of the natural sequences, annotated by their taxonomic class, onto the top two PCs. The PCs appreciably separate taxonomic clusters of natural sequences. In particular, a group of Actinomycetota, in the top left corner, have very short or no P4 helix segments. SAM aptamers can function in the absence of P447, although the afﬁnity for SAM decays with decreasing length of P448.
+RBM-generated sequences also span the PC space, covering all the taxonomic clusters (Fig. 4C and Supplementary Fig. S5). In contrast, rCM-generated sequences, shown in Fig. 4D remain conﬁned to a central region. The capability of RBM to capture complex constraints
+
+Nature Communications | (2025)16:11223
+
+5
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+Fig. 5 | Reactivity proﬁles of natural aptamers with chemical probing. Key sites, involved in direct or indirect SAM interactions according to the consensus secondary structure (RF00162), are shown with black triangles. Sites 10, 11, 46, 47, 103 are in direct contact with SAM, while the remaining highlighted sites are involved in tertiary motifs that stabilize in presence of SAM: a pseudoknot (pk), kink-turn (kt), and base-triples. A, B yitJ B subtilis aptamer. A. SHAPE reactivities ri with and
+
+without SAM. B. SHAPE differential reactivities Δri. C, D Same as (A, B) for the Deltaproteobacteria bacterium aptamer. E Average SHAPE differential reactivity proﬁle 〈Δri〉 over all tested natural aptamers. The thickness of the bands indicates the standard deviations. F Same as E for DMS differential reactivities. G Sum of A and C site-frequencies computed over natural aptamers along the sequence.
+
+in the sequence distribution allows them to model the full variability present in homologs.
+We then select a fraction of the generated sequences for experimental validation, see “Methods” for details about the selection criteria. Their PCA projections are shown in Fig. 4E, colored by their origin (Natural, rCM, RBM), and span a wide range of the natural variability.
+Reactivity proﬁles of natural and generated aptamers with SHAPE and DMS We resort to high-throughput chemical probing to characterize the structure of generated aptamers and their possible changes upon SAM addition. DMS mainly focuses on single-stranded A and C nucleotides, while SHAPE is sensitive to the conformational ﬂexibility of individual nucleotides42. Generally speaking, paired nucleotides tend to show lower reactivities than residues left single stranded. Similarly, aptamer nucleotides bound to SAM are expected to be less reactive. SHAPE and DMS probing are routinely used to monitor aptamer structure, complexion with their ligand and structural rearrangment49–58.
+
+The general result of an experiment for an aptamer is two proﬁles of site-dependent reactivities, one in the absence and the other in the presence of SAM (Fig. 2F). Changes in reactivities between the two conditions are expected to be informative about sites involved in interactions with SAM and in the structural switch, see Fig. 2G. However, because of the delicate nature of reactivity measurements, it is useful to benchmark the approach with natural aptamers, before turning to the analysis of the generated aptamers.
+We probe a set of 208 natural sequences with SHAPE and a subset of 152 sequences with DMS in the presence or absence of SAM. These sequences are representative of Rfam ID RF00162 (Methods) and are shown by black crosses in Fig. 4E. We ﬁrst present our approach and results for SHAPE-MaP. After standard processing42, we obtain the reactivity values ri,n,c assigned to each site i, for each aptamer n, and in each condition tested c (with or without SAM). We can then compute the difference in reactivities with and without SAM, Δri,n = ri,n,SAM − ri,n,no SAM. Figure 5 shows reactivity proﬁles from our experiments for two selected aptamers. Panel A displays the proﬁles
+
+Nature Communications | (2025)16:11223
+
+6
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+obtained for yitJ aptamer from B. subtilis, for which a ligand-bound crystal structure was reported in ref. 51 (PDB id: 4KQY). Interaction with SAM is conﬁrmed by strong reactivity changes (Fig. 5B) due to the ligand at various key sites, such as SAM contacts, and sites involved in a base-triple (Fig. 1B). The T. tengcongensis aptamer35 (PDB id: 2GIS) shows a similar behavior (Supplementary Fig. S26). In both cases, reactivity is low along the pseudoknot in absence of SAM, consistent with previous studies59 that report this element is already stable in the apo form (requiring only Mg+ for its formation). Figure 5C, D show another aptamer (from Deltaproteobacteria), where SAM response is evidenced by reactivity drops at SAM contacts, the base-triple and also the kink-turn and the pseudoknot. Our data may thus reveal the existence of variable responses to SAM across aptamers, in terms of which sites (e.g., the pseudoknot) become more protected when SAM is present or not.
+The difference in reactivities with and without SAM, Δri,n, once averaged over all probed natural sequences n, to better extract functional sites at the level of the family42, deﬁnes a site-dependent Δreactivity template, hΔriinat:, shown in Fig. 5E. We observe reactivity decreases (also called protection) for the pseudoknot (sites 25–28, 77, 79), sites involved in base triples (24, 76, 100, 73, 74) or ﬂanking them (75), and for some of the sites directly in contact with SAM (10, 11, 46, 103). These hallmark sites, listed in Supplementary Table S2, were previously recognized for their relevance to the structural switch by previous studies using crystal structures, chemical probing, and mutagenesis experiments35,51,52, see Fig. 1B. Supplementary Section Q summarizes the literature supporting these choices.
+Results for DMS probing are compatible with the above ﬁndings. We report in Supplementary Fig. S34 the reactivity proﬁles ri,n,c of the same natural sequences as in Fig. 5A–D obtained with DMS. The proﬁles are sparser due to the generally low reactivities of sites carrying G or U nucleotides. Figure 5F shows the site-dependent differential reactivity proﬁle, hΔriinat:, averaged over all 152 probed natural sequences. Contrary to its SHAPE counterpart (Fig. 5E), this differential proﬁle vanishes on most sites along the sequence. This is expected from the fact that sites may often be occupied by G or U nucleotides (Fig. 5G) and therefore weakly sensitive to DMS probing. As a result, DMS data are often less informative about SAM-induced changes than their SHAPE counterparts. However, we also observe that the few sites on which DMS differential reactivities are non zero show ﬁner spatial resolution, e.g., on site i = 100, and lower sequence-to-sequence variability around the average proﬁle (gray band around the average DMS signal), see for instance site i = 28 and its neighborhood. Interestingly, this latter site, which carries mostly G’s and U’s, is sensitive to DMS probing, as it is located at the junction of a stem and a loop58.
+In summary, both SHAPE and DMS average differential proﬁles conﬁrm that the natural sequences probed in our experiments are mostly SAM binders and, moreover, recapitulate expected structural changes upon binding. Sequences in the seed alignment (a manually curated subset41) show the same average reactivity responses (Supplementary Fig. S16).
+The reactivity proﬁles of two representative RBM generated sequences are reported in Fig. 6A–D. Panels A, B show an example of a RBM-generated sequence for which the differential reactivity proﬁles are compatible with a global structural switch, as evidenced by reactivity changes (highlighted by arrows) in most of the hallmark sites (Supplementary Table S2), including sites in direct contact with SAM, but also the pseudoknot, the kink-turn and a base-triple motif that are known to be stabilized by the presence of SAM. Figure 6C, D shows another RBM generated aptamer for which the differential reactivity is localized to fewer hallmark sites. In contrast to the previous example, sites at the kink-turn and pseudoknot do not exhibit signiﬁcant reactivity changes in response to SAM. Reactivity changes in the base-triple and SAM contact sites strongly suggest a ligand-binding event, and are compatible with a global structural switch from an open to a closed conformation.
+
+We emphasize that the variety in the patterns of response to SAM seen across generated aptamers is reminiscent of what is observed in natural ones. Manual inspection of all experimentally tested 201 natural aptamers, reveals that some molecules rearrange structurally upon binding SAM, others bind without signiﬁcant conformational shift, and some showing no evidence of binding (no reactivity change). Examples are shown in Supplementary Figs. S11 and S12. Global results of this manual inspection are summarized below.
+We report in Fig. 6E the average differential reactivity proﬁle of RBM-generated sequences having high scores (>300). An excellent match with the differential reactivity proﬁle of natural sequences is observed. In particular, protections compatible with SAM binding and the expected structural switch are found at hallmark sites. We also check that these RBM-generated sequences reproduce the reactivity response to magnesium of natural sequences (Supplementary Fig. S17). In contrast, RBM sequences with lower scores (<300) show clear discrepancies (Supplementary Fig. S18) with the average proﬁle of natural sequences.
+For the sake of comparison, we show in Fig. 6F the average differential reactivities of sequences sampled from rCM (in red). Contrary to high-score RBM-generated sequences, this group of sequences shows an appreciable lack of protection at key sites, such as 10–11 (SAM contact), 25–28 (pseudoknot), 73–76 (base triples), and 103 (SAM contact in P1). Differential reactivity proﬁles for DMS are shown in Supplementary Fig. S35.
+In summary, RBM-generated sequences with high scores exhibit, on average, the same structural response to SAM as natural aptamers. In contrast, aptamers generated by the rCM and RBM sequences with lower scores do not reproduce the characteristic features associated with structural switch (Supplementary Fig. S18).
+Statistical evaluation and properties of generated aptamers Reactivity proﬁles are notoriously variable at the single-site level, with small differences between the distributions of reactivities expected for paired and unpaired sites. This variability can be ignored when looking at average effects over a large class of many molecules, e.g., natural or generated sequences, as done above. However, predictions for single sequences require the introduction of a proper statistical framework that integrates reactivities over a set of multiple hallmark sites and enhances the statistical signal.
+SHAPE and DMS reactivities are intrinsically stochastic, and the distinction between closed and open bases should be understood in probabilistic terms. We show in Fig. 7A the histogram of SHAPE reactivities of sites expected to be base-paired (teal) or unpaired (gold) in presence of SAM according to the consensus secondary structure. Unpaired sites are characterized by a different distribution of reactivities with a longer tail on high values than base-paired sites; further validating the consensus secondary structure33 obtained by the covariation in the alignment and the large epistatic scores in Fig. 3 for secondary contacts. This picture also holds for DMS reactivity distributions, see histograms for base-paired and unpaired nucleotides in Fig. 7B.
+A clear conﬁrmation that structural information can be extracted at the distribution level is presented in Figs. 7C and D corresponding to, respectively, SHAPE and DMS data. The histogram of the reactivities of the sites associated with the pseudoknot (black) in the absence of SAM is compatible with the histogram of unpaired sites, consistently with the expected conformation of most aptamers in this condition (Fig. 1). In the presence of SAM, the histogram of pseudoknot reactivities shifts towards the distribution of paired sites. This is consistent with the occurrence of a conformational switch in most aptamers, leading to formation of the pseudoknot upon SAM addition. Similar observations can be made for the P1 helix (Supplementary Fig. 15).
+Based on the ﬁndings above, we introduce a statistical approach to capture the information about structural changes present at the
+
+Nature Communications | (2025)16:11223
+
+7
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+Fig. 6 | Reactivity proﬁles of generated aptamers with chemical probing. Black triangles refer to highlighted key sites, see Fig. 5. A, B SHAPE reactivity and differential reactivity proﬁles for one RBM-generated aptamer with RBM score 321.41. C, D Same as (A, B) for one RBM-generated aptamer with RBM score 357.79. E Average differential reactivities in response to SAM of 54 RBM generated sequences with high RBM scores (>300) (blue), across the 108 sites of the alignment. For comparison, the average differential reactivities for 204 natural sequences are shown in the background (gray). High-RBM score sequences recapitulate protection of sites involved in the structural switch in response to SAM
+
+binding (highlighted in green). F Average differential reactivities in response to SAM of rCM generated sequences (red). Natural sequences are shown in background for comparison. rCM sequences fail to recapitulate the expected protections associated to the structural switch (red arrows). In both (E, F), the thickness of the bands indicates the standard deviation. The correlations between the sitedependent differential reactivities are 0.84 between Natural and RBM (score > 300) (E) and 0.18 between Natural and rCM (F) with an empirical bootstrap p < 10−6, see Supplementary Fig. S24.
+
+distribution-level in reactivity data. Let M be the set of hallmark sites showing signiﬁcant reactivity changes in natural aptamers in response to SAM (Fig. 5E). This set includes the pseudoknot, SAM contacts, a kink turn and sites involved in base triples (see Supplementary Table S2).
+We then deﬁne, for each aptamer and each condition (with or without SAM), a Protection ScoreS for the propensity that sites in M are paired. Formally, S is a log-likelihood ratio between these sites being all paired and all unpaired11,12 computed from the histograms of paired and unpaired sites in Figs. 7A (SHAPE) & B (DMS). The score S also accounts for sampling noise arising from limitations on the sequencing depth42, which may strongly impact some experiments, see “Methods”. We emphasize that aggregating multiple sites in the score is crucial to reduce the statistical noise intrinsic to chemical probing measurements (see Fig. 2G and Supplementary Figs. S25, S39). Furthermore, when SHAPE and DMS data are available for the same aptamer, the two protection scores can be summed up to obtain a more robust predictor, which we refer to as DMS+SHAPE below. Figure 7E reports the SHAPE protection scores without (left) and with (right) SAM for natural
+
+aptamers. For aptamers switching in response to SAM, we observe that S shifts from negative values in the absence of SAM (indicating the hallmark sites are likely to be unpaired) to positive values in the presence of SAM (indicating that these sites are involved in an interaction). Hereafter, we will call
+• responsive every aptamer, whose protection score S is lower than ÀS0 in the absence of SAM and larger than + S0 in the presence of SAM;
+• non-responsive every aptamer, whose protection score S is larger than ÀS0 in the absence of SAM or lower than + S0 in the presence of SAM;
+• inconclusive if either score (with or without SAM) is smaller than S0 in absolute value.
+We adopt a 5-fold signiﬁcance threshold S0 = lnð5Þ, see “Methods”. As shown in Fig. 7G, aptamers responsive according to SHAPE
+protection scores (both natural and generated) tend to have high RBM scores. In particular, 35% of RBM-designed aptamers with RBM score >300 structurally switch in response to SAM, exhibiting signiﬁcant
+
+Nature Communications | (2025)16:11223
+
+8
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+Fig. 7 | Statistical analysis of SHAPE and DMS reactivities for natural and generated aptamers. Empirical density histograms of SHAPE (A) and DMS (B) reactivities of base-paired (teal) and unpaired sites (gold) for the probed natural sequences in presence of SAM. C, D Empirical density histogram of SHAPE (B) and DMS (D) reactivities for the pseudoknot sites (black) in the absence of SAM (left), and in the presence of SAM (right). Inset: consensus secondary structure of the SAM-I riboswitch aptamer domain, highlighting base-paired (teal) and unpaired (gold) sites. The sites forming the pseudoknot in presence of SAM (black in the inset) are not included in these histograms. E, F SHAPE protection scores S vs. RBM scores for all probed sequences. E without SAM, F with SAM. Responsive aptamers are shown with ﬁlled circles. Colors refer to the sequence origin: Natural, rCM, or RBM. Dashed orange vertical lines locate thresholds ± S0. See Supplementary
+
+Fig. S38 for the protection scores computed from DMS data. G Numbers of responsive and non-responsive aptamers in each class based on SHAPE protection scores. Error bars reﬂect the uncertainty in the estimated fractions based on the limited numbers of conclusive aptamers in each case (Methods). H Comparison of manual (columns) and automatic (rows) classiﬁcation of natural aptamers with SHAPE protection scores. The bottom two rows show how globally non-responsive (N-r.) aptamers are classiﬁed according to the protection scores of the SAM binding pocket sites only. I Classiﬁcation of natural, RBM-generated (all and high scores only), rCM-generated aptamers according to protection scores computed from SHAPE alone and SHAPE+DMS combined data. Yes: responsive, No: non-responsive, Inc.: inconclusive.
+
+responses in the hallmark sites. These sequences differ by 10 to 30 residues from the closest natural sequences (Supplementary Fig. S4). In the case of failing RBM-generated sequences, the structural motifs (pseudoknot, P1, etc.) remain either protected even in the absence of SAM, or reactive in the presence of SAM. We ﬁnd that most of the 45 RBM non-responsive sequences fail in the second manner: they do not have the necessary contacts even in presence of SAM. Non-responsive natural sequences can fail in both ways. None of the sequences generated with rCM is functional, possibly due to the inability of rCM to model tertiary motifs6,45. Let us stress that the number of inconclusive sequences is deeply affected by the read depth of the experiment, with lower depth leading to more inconclusive sequences, see Methods section “Statistical analysis of reactivities” for a detailed analysis of this effect.
+The outcomes of the manual and automated analysis based on protection scores are compared in Fig. 7H. The two analyses are in agreement for 110 out of the 142 (77.5%) aptamers where they are both conclusive. Out of the 32 disagreements, 27 (19% of conclusives for both) are responsive in the manual analysis but not in the automated
+
+one. Manual inspection focuses on localized responses that are evidence of SAM binding. The protection-score-based analysis is more stringent, requiring a global response compatible with a structural switch across most hallmark sites. The automated analysis can also detect local responses, by focusing on smaller subsets of the hallmark sites (see last two rows of Fig. 7H, and Supplementary Section N).
+To provide evidence for the reproducibility of our results, we perform two replicates of the experiment, the ﬁrst one on the total set of 301 natural and artiﬁcial sequences and the second one on the 201 natural sequences only, see Supplementary Section K for a detailed description. Although some aptamers in the ﬁrst replicate exhibit an overall lower response to SAM (natural and artiﬁcial), the fractions of responsive sequences in each group are consistent with the results reported in Fig. 7. Moreover, 80% of identiﬁed responders in the replicates were also responsive in the ﬁrst experiment, conﬁrming the robustness of the automated analysis (Supplementary Fig. S19).
+The results above, obtained from SHAPE data, are corroborated by chemical probing with DMS. Using Eq. (11), we compute protection scores combining SHAPE and DMS reactivity data for enhanced
+
+Nature Communications | (2025)16:11223
+
+9
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+Fig. 8 | Local responses along P1 and the pseudoknot (Pk) require intermediate pairing energies. A Left panel shows the histogram of Turner pairing energies for P1 (computed with the ViennaRNA package63) of a random sample of RBM-designed sequences. The following panels show the pairing energies without (middle) and with (right) SAM for the aptamers probed in the ﬁrst batch vs. the protection scores SðP1Þ obtained by choosing for the hallmark set M the sites in P1 only. Aptamers are colored according to their response: if S(P1) > S0 in both conditions, P1 is always
+
+closed (open black circle); if S(P1) < À S0 in both conditions, P1 is always open (open gray circle); if S(P1) crosses from one side to the other, the motif switches in response to SAM (ﬁlled light blue disks). Note that only aptamers for which the P1 response is conclusive are shown (133 aptamers). The table then lists the numbers of aptamers that are responsive to SAM, compared to a local response in P1 only. B Same as (A), but for pseudoknot (Pk) sites.
+
+discrimination. Figure 7I compares the results from SHAPE alone and combined DMS + SHAPE. Let us focus on natural sequences ﬁrst. SHAPE and DMS + SHAPE provide the same classiﬁcation (responsive, non-responsive, or inconclusive) for about 86% of the aptamers. Among the remaining 14%, more than 12% are inconclusive for one of the two approaches, and SHAPE and DMS + SHAPE disagree on less than 2% of the aptamers only.
+Similar patterns are observed for RBM-generated aptamers. For RBMscore > 300, we obtain consistent responsive rates (ratio of the numbers of responsive and conclusive sequences) of 35%, whether estimated from SHAPE or DMS + SHAPE data. Interestingly, 48% of RBM sequences that were inconclusive with SHAPE alone can be classiﬁed with DMS + SHAPE, with one quarter responding and three quarters not responding. No rCM-generated aptamer is considered as responsive by either SHAPE nor DMS+SHAPE. A complete comparison of the analysis of the SHAPE and DMS data is reported in Supplementary Fig. S37.
+Inspired by previous experimental observations for other riboswitches60,61 and Sabatier’s principle for enzymes, which require intermediate substrate binding energies for proper function62, we compute the thermodynamic energies brought by P1 helix formation using the Turner energy model as implemented in the ViennaRNA package63 (Methods). Figure 8A shows that the sequences that respond to SAM through P1 helix stabilization are conﬁned to a thermodynamic energy window ranging from −10 to 0 kcal/mol. Similarly, pseudoknot (Pk) formation in response to SAM tends to occur for aptamers having a Pk pairing energy comprised between −8 and −3 kcal/mol (Fig. 8B). As P1 and Pk consists of, respectively, 8 and 4 base pairs, the ﬂexible energetic window spans a range of 1.25 kcal/mol per base pair in both
+
+cases, close to a weak base-pairing energy63,64. The leftmost panels in Fig. 8 show that RBM samples preferentially have pairing energies in this intermediate band for both P1 and Pk, and are thus compatible with the structural switch required for riboswitch function.
+The tables in Fig. 8 give a summary of these results. Interestingly, 25 out of the 27 aptamers that stabilize P1 in response to SAM are also responsive, in the sense of Fig. 7E, F, and show broad structural responses in other Hallmark sites (Supplementary Table S2). Similarly, 29 out of 32 aptamers that stabilize Pk are also responsive. On the other hand, out of 112 identiﬁed responsive aptamers, in natural and artiﬁcial sequences, only 19 do not stabilize P1 signiﬁcantly after binding SAM. These aptamers must exhibit signiﬁcant compensatory stabilization of other structural Hallmark motifs from Supplementary Table S2. It is important to note that P1 can have a more ﬂexible behavior in the full riboswitch due to competitive interaction with the expression platform, compared with the aptamer only. As shown in Supplementary Fig. S41 the P1 helix can be destabilized in the full riboswitch context, whereas other helices like P2 or P4 are not affected, see Supplementary Figs. S42 and S43. Taken together, these results are consistent with the known importance of the pseudoknot and P1 in the response of the aptamer.
+Notice that, in the central panels of Fig. 8, we show only aptamers for which the the statistical analysis yields a conclusive response for P1 or Pk. Inconclusive aptamers also tend to have intermediate pairing energies for P1 and Pk, consistent with structural ﬂexibility (e.g., breathing).
+Further explorations of RNA switch diversity through design We then perform a second batch of design and experimental validation to further assess the limits of our generative models. We probe a total
+
+Nature Communications | (2025)16:11223
+
+10
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+Fig. 9 | Additional generation of sequences. A Projection of sequences probed in second set of designed sequences along the PCs of the natural MSA, colored by origin: RBM, Denoised and Unknotted CM (dCM, uCM). The full natural MSA is shown in background (gray) for comparison. B Diagram explaining the uCM, where the pseudoknot is undone by permuting a speciﬁc set of columns in the MSA. In this manner, a CM can model covariation along a pseudoknot. See “Methods” for details. C Divergence from closest natural sequence in the MSA (fraction of sites that differ) vs. the RBM score, for all sequences probed in the second experiment.
+
+Colored circles correspond to aptamers that switch in response to SAM (ﬁll color) or not (empty), with the color indicating the sequence origin: RBM (blue), dCM (red), and uCM (orange). Sequences for which our analysis is inconclusive are shown in light cyan. D The table summarizes the numbers of switching sequences in each group. E Reactivity proﬁle of example responsive RBM generated sequence with no P4 (indicated by teal triangle in A, C). F Reactivity proﬁle of example responsive RBM generated sequence at large distance from natural sequences (indicated by black triangle in A, C).
+
+of 450 generated aptamers, whose sequences are projected onto the MSA PCs in Fig. 9A.
+First, we sample sequences with the RBM model exhibiting higher distances from their closest natural counterpart, focusing on RBM scores >300. In addition, as some natural sequences lack P4, we retain a subset of RBM generated sequences having severely diminished P4 lengths. These are clearly seen in Fig. 9A, clustered at the top-left corner of the plot (recall the top PC1 represents P4 deletion). We also sample more RBM sequences of high scores (>300 and >310) to obtain better statistics on the fractions of working aptamers.
+Second, we consider two variations of rCM, which is overregularized to capture distant sequences in Rfam alignments46. We rebuild a non-regularized CM trained on the same MSA, which we call Denoised CM, or dCM for short (Supplementary Fig. S8 and “Methods”). Furthermore, as CM are unable to model pseudoknots, we devise a permutation of the MSA columns that undoes the pseudoknot, see Fig. 9B. We trained a new CM variant on the permuted MSA, that we call Unknotted CM (uCM), properly taking into account covariations in the pseudoknot. We generate sequences with such model and permute back the pseudoknot columns (Methods).
+
+Interestingly, both dCM and uCM share some of the properties of rCM noted previously. First, CM-generated sequences from all variants have predominantly low RBM scores < 300, see Supplementary Fig. S9. Second, CM generated sequences exhibit restricted diversity, concentrating in a central region of the PCA plot, as in Fig. 4D. In particular, all CM are unable to generate sequences without the P4 helix. Sequences sampled from uCM have better complementarity and Turner energies favorable for base-pairing along the pseudoknot.
+We then perform SHAPE-MaP experiments and analysis. Results are summarized in Fig. 9C, and show the RBM scores of the probed aptamers against the Hamming distances to the closest natural sequence.
+Out of the 248 conclusive RBM sequences in the second batch, 22% switch in response to SAM (Table in Fig. 9D). The percentage of responsive among the sequences closer to the natural ones is higher and compatible to what we obtained in replicate 1 considering the error bars, see Fig. 7G.
+Moreover, 25% of the RBM aptamers having P4 length ≤1, respond to SAM; an example reactivity proﬁle is shown in Fig. 9E. We also ﬁnd a few switching aptamers differing by 30–50 sites from any natural sequence. An example reactivity proﬁle for such sequence is shown in
+
+Nature Communications | (2025)16:11223
+
+11
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+Fig. 9F. The reactivity proﬁle is compatible with the consensus secondary structure, with most reactivity peaks tending to occur in unpaired loops (except a portion of P3 that remains reactive), and an overall protection in response to SAM compatible with binding and stabilization of the aptamer. Notice that RBM generate diversity not only in highly variable parts of the sequence, but also in more conserved sites (Supplementary Fig. S4).
+These results support the generalization ability of the RBM. In contrast, only 3 out of 20 conclusive dCM samples switch in response to SAM (15%), and only 1 out of 16 from uCM (≈6%). Thus the dCM and uCM perform better than rCM, but not as good as RBM.
+Discussion
+In this work, we focused on the design of small molecular RNA switches, capable of changing conformation upon binding to a metabolite. Building such aptamers is a ﬁrst step in the design of functional switching RNA, with many potential applications in developing laboratory tools for gene function studies, metabolic engineering or drug design, as they can be used to regulate gene expression23–25. The design of allosteric and regulatory RNA is also key to DNA-RNA computing, and to the investigation of possible scenarios for the origin of life65–67.
+State-of-the-art design methods for RNA are based on computational frameworks to fold sequences in a given secondary structure from the knowledge of thermodynamic parameters for the pairing energies68, possibly including tertiary elements such as pseudoknots29. Such methods have been used to obtain sequences with bistable secondary structures28 and extended to take into account both positive and negative design elements15,29, as well as to community-based rational design69. Our design method, based on the unsupervised generative architecture of RBM, differs in two key ingredients: (i) it exploits the sequences (of SAM-I riboswitch aptamers) sampled through evolution and collected in databases, building upon the frameworks introduced in homology and covariation detection7,13–15,70; (ii) it encompasses, through learning of a unique parametric model, the arrangements of nucleotide motifs allowing natural sequences to acquire adequate secondary and tertiary structures and to undergo an allosteric response to metabolite binding.
+We have veriﬁed that the RBM model learned from sequence data encode nucleotide-nucleotide contacts in the secondary structure and in the pseudoknot, performing at the same level as pairwise Potts/DCA models previously introduced to this aim13,14. In contradistinction with those pairwise interaction-based models, RBM are capable of extracting extended nucleotide motifs, e.g., overlapping one or more structural elements. A major advantage of the shallowness of the RBM architecture is that these motifs can be readily accessed and interpreted through inspection of the weights (Figs. 2D and 3B, C).
+To assess the sequences designed by our computational models, as well as the natural sequences belonging to the SAM-I riboswitch aptamer family, we have carried out high-throughput SHAPE and DMS screening. We have introduced and implemented a statistical pipeline to analyze the measured reactivities, based on a likelihood ratio between reactivity distributions of paired/unpaired nucleotides, called protection score11,12. Our analysis takes advantage of the closely related statistics of the ensemble of tested sequences and their shared consensus secondary structure. As it does not rely on a biophysical implementation of the Turner model63, tertiary contacts such as pseudoknots, which are essential to model complex conformational changes such as those occurring in riboswitches, are fully accounted for. Last of all, our pipeline is fully automatic and does not require manual annotation, which is time consuming for high-throughput screening.
+Our analysis of SHAPE and DMS data shows that RBM are able to successfully design artiﬁcial SAM-I-riboswitch-like aptamers. Of the sequences generated with high RBM scores for which our conservative statistical analysis could reach a clear conclusion, 35% could be
+
+classiﬁed as responding to SAM in the ﬁrst replicate. This fraction is signiﬁcant, and shows that RBM are effective as generative models of complex RNAs. It is, however, lower than the one (70%) of natural sequences deemed as responsive according to the same criterion. We emphasize that the fraction quoted above varies with the constraints considered during the generation process. For instance, up to 50% of RBM-generated sequences were recognized as responsive when the fraction of mutated residues with respect to the closest natural sequences is of 20% (over 108 nucleotides). Pushing generation to the limits as in the second experiment made the global fraction drop down to 22%, but allowed us to generate functional aptamers with as many as 46% of mutations with respect to the closest known natural aptamers. Moreover, RBM can design responsive aptamers lacking the P4 helix (as in some natural variants), whereas CM are unable to generate such sequences.
+The success of our design approach crucially relies on the capability of RBM to capture nucleotide motifs responsible for tertiary structural elements. This statement is supported by the fact that CM, while capturing the local conservation and secondary structure of the Riboswitch family, has signiﬁcantly lower generative performance ( ≃ 11%, Denoised & Unknotted). In addition, RBM generate ﬂexible structural elements, with intermediate pairing energy values, permitting them to open and close depending on the metabolite presence. From this point of view, while RBM have already been used to generate functional proteins40 or DNA aptamers26, this is the ﬁrst time they are shown to be able to design allosteric biomolecules.
+Besides the responsive/non-responsive classiﬁcation based on protection scores, a pattern of phenotypes is observed in the generated sequences through manual inspection of the reactivity proﬁles and of their changes with SAM presence. Among the natural sequences that fail to qualify as fully responsive with our automatic statistical pipeline, many are manually seen to exhibit local reactivity responses to SAM indicative of binding (Fig. 6C, D).This response can manifest itself as a change in the reactivities of the sites related to the SAM binding pocket, or involved in P1, in the pseudoknot, or in any of the three base triples. Similar patterns are encountered in RBM-generated sequences, see Supplementary Section N. The distinction between binding to SAM and being able of undergoing conformational change we observe here agrees with recent directed evolution experiments. It was reported that evolving RNA for ligand binding alone often failed to produce functional regulatory RNAs60,61, highlighting the importance of the structural switch. More recently, Capture-SELEX, in which conformational change triggered by the ligand and optimal switching time are selected for was proposed for this purpose23,24,71. Supervised classiﬁers, learned from the experimental sequences were shown to be able to predict the functionality of the molecules23–25.
+Since this paper was posted on the archive, two works have developed generative models of structured RNA:72 proposes a parsimonious DCA-like model, which promotes sparsity of model weights and validated experimentally generation of a tRNA family;73 introduced a combination of Variational AutoEncoders with CM and showed that their model was generative over various ribozyme families. Our work differs in that it presents the ﬁrst example of design of RNA molecules exhibiting structural switching upon metabolite binding. We have further performed a comparative analysis of the two-layer RBM-based generative model to the deep variational autoencoder (VAE) models of73 on our data. RBM seems to detect key features in natural sequence data not extracted by VAE: VAE give similar scores to RBM-generated and natural sequences, while RBM scores are higher for natural than for VAE-generated sequences (Supplementary Fig. S7). Further investigations, in particular experimental tests, would be necessary to better understand these preliminary results.
+We plan to investigate more deeply the mechanisms for conformational switching in different subfamilies of the SAM-riboswitches family. We emphasize that the RBM-based design of artiﬁcial RNA
+
+Nature Communications | (2025)16:11223
+
+12
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+sequences can be carried out for any RNA family for which homologous sequences are available. As shown in Supplementary information, Section L, we have also learned RBM models on the aptamer domains of three other riboswitch families: cyclic di-AMP74, Cyclic diGMP-I75, and Glycine riboswitches4. The designed sequences are of high computational quality, as proven by the similarity of the scores assigned by the RBM and the CM models and of their statistics with respect to natural sequences, see Supplementary Fig. S10.
+In addition, our approach could be extended to the modeling of complete SAM riboswitches by including the expression platform. In this context, it would be interesting to perform functional tests of the designed aptamer, e.g., in yeast constructs with a GFP reporter protein23. It would be in particular interesting to check if the increased ﬂexibility of P1 helix in presence of the expression platform increases the percentage of molecules responding to SAM among the tested ones. Due to the strong interactions between the latter and P1 (Supplementary Fig. S41), the RBM should be trained on full riboswitch sequences, including both the aptamer and the expression platform. However, full riboswitch sequences exhibit signiﬁcant length variability, with hard-to-align regions, which would require some modiﬁcations in our model such as introduction of a convolutional layer.
+Lastly, RBM could also be used to design other RNAs, including longer and more complex ribosomal RNA.
+Methods
+Multiple sequence alignment of SAM-I riboswitches The RF00162 family from the Rfam database41 groups sequence homologs of the aptamer domain of the SAM-I riboswitch. We downloaded a manually curated seed alignment from Rfam (version 14.7), containing 457 aptamer sequences supported by literature evidence. These seed sequences are aligned to a consensus secondary structure (shown in Fig. 1B) that has been informed by the holo-form of SAM-I riboswitch crystal structures35,51. After removing extended stems and variable loops, labeled as insertions in the alignment, we obtain 108 matched positions (including gaps that mark deletions) spanning four helices that interleave around a central four-way junction. We trained a covariance model (CM)45 on this seed alignment using Infernal6 with default settings. Following standard protocols46, we acquired 6161 additional sequences from Rfam, collected from genome databases and ﬁltered for signiﬁcant matches to the CM. We constructed a MSA with these sequences, that we refer to as the full MSA, to distinguish it from the seed MSA consisting only of the 457 manually curated seed sequences. The sequence conservation logo of the full MSA is shown in Fig. 1C.
+Infernal pipeline Infernal6 is a set of computational tools to facilitate modeling RNA sequence families under a proﬁle stochastic context-free grammar formalism, also known as covariance models (CM)45. A CM is capable of modeling the conservation proﬁle of important sites along the sequence, as well as correlations between distant sites required by the complementarity of base-pairs in a given secondary structure. Infernal is routinely used in the maintenance of alignments in the Rfam database41,46. We employed Infernal to construct the RF00162 full MSA, that we use to train the RBM. By restricting to covariations in the secondary-structure, CM can be efﬁciently implemented with dynamical programming algorithms45. However, these assumptions also imply that CM is unable to include additional constraints in the probabilistic sequence model, such as pseudoknots and other tertiary contacts in the 3-dimensional fold of the RNA molecule.
+Rfam CM. The Rfam database associates a CM model to each family, trained on the seed alignment, that is used to scan large genomes for signiﬁcant sequence matches to the family (hits). The raw CM model downloaded from Rfam is signiﬁcantly regularized so that it
+
+is more effective in fetching far homologs of a family in deep genome searches76. We will refer to this CM model as Rfam CM, or rCM for short.
+
+Denoised CM. Since rCM is strongly regularized, in this work, we also trained a CM model variant on the full MSA, with no regularization, which we call Denoised CM, or dCM for short. This model reproduces more closely some statistics of the full MSA (conservation and covariances associated with the secondary structure).
+
+Unknotted CM. A CM model cannot model pseudoknots and other tertiary contacts. Based on our knowledge of the consensus secondary structure of the SAM-I riboswitch aptamer (Fig. 1B), we devised a third CM model able to account for sequence covariation in pseudoknot sites constructed as follows. Columns 77–80 of the MSA, corresponding to the sites on the 3′-end part of the pseudoknot, were moved and inserted after site 28, right next to the the sites at the 5′-end of the pseudoknot. In this way, the pseudoknot is “unknotted”, and is now representable in the CM model as part of a pseudo-secondary structure corresponding to the permuted MSA. Accordingly, we proceeded to train a CM model on the rearranged full MSA. We call the resulting model Unknotted CM, or uCM for short.
+
+Sampling the CM. To better understand the limitations of CM models and the advantages of RBM, we sampled 10,000 sequences from each of the three CM described above. For the uCM, the rearranged columns are permuted back to their original positions after sampling. We used Infernal’s +cmemit+ program with default parameters, and without insertions. Infernal computes a score of sequences aligned to the CM, related to the likelihood of the CM to emit a given sequence (also called bit-scores). We computed this score using +cmalign+, with +-g+ (global) option to avoid local approximations76.
+
+Restricted Boltzmann machines RBM77 are bipartite graphical models over N visible variables v = {v1, v2, . . . , vN} and M hidden (or latent) variables h = {h1, h2, . . . , hM}, see Fig. 2A. Here N = 108 corresponds to the sequence length of the
+RF00162 alignment, and vi encodes the nucleotide present at position i of a sequence. For RNA, vi can take one of q = 5 possible values, corresponding to the nucleotides A, C, G, U, and the alignment gap symbol (⊟). The hidden variables hμ are here real-valued. The two layers are connected through the interaction weights wiμ. An RBM deﬁnes a joint probability distribution over v and h through
+
+Pðv, hÞ = 1 eÀEðv, hÞ,
+
+ð1Þ
+
+Z
+
+where Z is a normalization factor, known as the partition function, and the energy E(v, h) is given by
+
+XN
+
+X M
+
+XN X M
+
+Eðv, hÞ = ViðviÞ + UμðhμÞ À
+
+wiμ ðvi Þhμ
+
+ð2Þ
+
+i=1
+
+μ=1
+
+i=1 μ=1
+
+The functions ViðviÞ, UμðhμÞ are potentials biasing the distributions of single units. The visible units vi can take a ﬁnite number of possible values, and therefore the quantities ViðviÞ, also called ‘ﬁelds’, can be stored as a q × N matrix. Similarly, the weights wiμ(vi) can be stored as a q × N × M three-dimensional tensor. The hidden variables, on the other
+hand, are continuous, and we chose to parameterize their potentials
+with the double Rectiﬁed Linear Units (dReLU) form proposed in
+ref. 36,
+
+8
+
+U μ ðhμ Þ
+
+=
+
+< :
+
+γμ+ hμ2 =2 γμÀ h2μ =2
+
+À À
+
+θμ+ hμ θÀμ hμ
+
+hμ ≥ 0 hμ ≤ 0
+
+ð3Þ
+
+Nature Communications | (2025)16:11223
+
+13
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+with real parameters γμ± , θμ± , satisfying γμ± > 0. The dReLU is an attractive choice because it is expressive enough to cover several interesting settings. When γμ+ = γμÀ and θμ+ = θÀμ , Eq. (3) becomes a quadratic (i.e., Gaussian) potential, and is closely related to DirectCoupling Analysis models popular in protein sequence modeling13,78–82.
+However, the Gaussian choice is unable to parameterize more than
+two-body interactions, which can be a limitation in RNA structure
+where some interactions are known to involve more than two sites (e.g., stacking interactions64,83), as well as functional interactions that
+can span complex, extended structural and sequence motifs. dReLU can also adopt a bimodal form when θμ+ > 0 > θμÀ, which is helpful for clustering.
+The likelihood of visible conﬁgurations under the RBM can be
+obtained by marginalizing over the states of the hidden units:
+
+Z
+
+PðvÞ = 1
+
+eÀEðv, hÞdh = 1 eÀEeff ðvÞ
+
+ð4Þ
+
+Z
+
+Z
+
+where −Eeff(v) is the resulting RBM score that incorporates effective interactions arising from the marginalized latent variables (see Fig. 2C):
+
+XN
+
+X M Z P
+
+Eeff ðvÞ =
+
+ViðviÞ À
+
+ln
+
+e
+
+d h i wiμ ðvi Þhμ ÀU μ ðhμ Þ
+
+μ
+
+ð5Þ
+
+i=1
+
+μ=1
+
+Although evaluating P(v) is computationally difﬁcult (because the partition function Z is intractable), Eq. (5) shows that the score −Eeff(v) can be computed efﬁciently.
+The computation of epistatic scores follows36. Further details
+about our RBM implementation for training and sampling are given in
+Supplementary Section A.
+
+Biophysical energy calculations We computed biophysical pairing energy predictions for the formation of P1 and the pseudoknot of various sequences using the Turner energy model, as implemented in the ViennaRNA package63, with the RNAeval program.
+• For the P1 helix, we computed the energy difference of each sequence in the consensus secondary structure of the aptamer domain, where P1 is paired (Fig. 1B), and in a conformation where P1 is unpaired (Fig. 1A).
+• To estimate the pairing energy associated to pseudoknot formation, we used RNAeval on a virtual secondary structure where only the pseudoknot sites are base-paired, and all other sites are unpaired. We then considered only interior loop contributions to the resulting folding energy.
+
+Note that, in both cases, intrinsic limitations of the ViennaRNA algorithmic implementation imply that we cannot model the pseudoknot together with other structural elements (and other tertiary contacts).
+
+Selection of sequences for ﬁrst batch We probed a total of 306 sequences, breaking down as follows.
+
+RBM sequences. We generated sequences from the RBM by Gibbs sampling. Equilibration was assessed by monitoring the average score of the sample. We found that 5000 steps were more than sufﬁcient. We then sorted these sequences by their RBM score (−Eeff), and selected 70 sequences at random, uniformly spanning the range of scores observed in the sample. The table of sequences and their associated RBM scores is reported in the Supplementary Code listing84, see Section N.
+
+Infernal sequences. We then sampled sequences from the rCM of the RF00162 family, downloaded from Rfam. We used the Infernal cmemit program (see “Methods”) to sample a large batch of sequences. We
+
+selected 30 sequences uniformly spanning the range of bit-scores of the samples.
+Natural sequences. We selected 151 sequences members of the seed MSA and 55 sequences members of the full MSA, as described in section “Multiple sequence alignment of SAM-I riboswitches”. The selected natural sequences are diverse, spanning various taxonomic classes (see Fig. 4B). A listing of probed sequences can be found in Supplementary Data 2.
+Selection of sequences for second batch In the second experiment, we generated a total of 450 sequences to be probed, of different origins. We considered:
+• 58 CM sequences, with 29 from uCM and 29 from dCM (see section “Infernal pipeline” for deﬁnitions of these CM variants).
+• 392 sequences sampled from the RBM, ﬁltered to have RBM scores >300. In particular, 49 of them were selected because they had no P4 helix, while 100 of them were selected because they had larger Hamming distances from any natural sequences.
+The full list of designed sequences is provided as part of the Supplementary Code listing, see Section N.
+Selection of sequences for DMS probing We selected a subset of aptamers from batches 1 and 2 for DMS probing. From batch 1,
+• 84 sequences generated by RBM; • 16 sequences generated by rCM; • 152 natural sequences.
+From batch 2, • 102 sequences generated by RBM; • 10 sequences generated by uCM or dCM.
+The full list of sequences probed by DMS is provided as part of the Supplementary Code listing, see Section N.
+Chemical probing experiments RNA preparation. DNA oligonucleotides representing the 206 SAM-I natural sequences, and the two batches (100 and 450) of artiﬁcial sequences, preceded by the T7 promoter (5′CGGCGAATCTAATACGACTCACTATAGG3′) and followed by a tag sequence representing a 10 nucleotide barcode unique for each aptamer and a primer binding site, were purchased as an oligonucleotide pool (Twist bioscience). The Tag sequence was designed to avoid interference with the aptamer secondary structure using RNAFold63 (see ref. 85 for the tag design method). The oligo pool was PCR ampliﬁed using the T7 promoter as forward primer and ﬁve different reverse primers (5′ GGAAGGAGGCGGGCAGACG3′, 5′CGTATTACCGCGGCTGCTGG3′, 5′ CGACGAGATAGGCGGACACTGG3′, 5′CGACGAGATAGGCGGACACTG G3′, 5′GAAGTCGTAACAAGGTAGCCGAT3′), provided in Supplementary Data 1. RNA was transcribed, prepared, and checked for the absence of aberrant products on a 1% agarose gel86. See Supplementary Sec. S for details.
+Read depths vary with the choice of the primer, see Supplementary Figs. S27, S28, S29. As explained in Methods section “Statistical analysis of reactivities” we have veriﬁed that our statistical analysis give consistent rates of responsive aptamers, even for primers with lower coverage.
+SHAPE and DMS probing. SHAPE chemical probing was performed as described previously42. Brieﬂy, 10 pmol of RNA were diluted in 12 μL of water and denatured for 3 min at 85 ∘C. Then, 6 μL of 3X pre-warmed folding buffer with or without magnesium (0.3M HEPES pH 7.5, 0.3 M KCl, 15 mM MgCl2) were added and the solution was allowed to cool
+
+Nature Communications | (2025)16:11223
+
+14
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+down to room temperature. Samples were then incubated at 30 ∘C for 5 min. SAM was added at ﬁnal concentrations of 0, 0.1 or 1 mM and samples were incubated 15 min at 30 ∘C. 9 μL (corresponding to 5 pmoles) were aliquoted and 2 μL of 50 mM 1M7 (1-Methyl-7-nitroisatoic anhydride) or DMSO (Mock reaction) was added and allowed to react for 6 min at 30 ∘C. For dimethyl-sulfate (DMS) probing, 0.9 μL of 600 mM DMS stock solution (or 0.9 μL of ethanol for mock reactions) was added and allowed to react for 10 min at 30 ∘C. DMS probing reaction was then quenched by adding Tris pH8.0 at 400 mM ﬁnal.
+RNAs were then reverse transcribed with the Superscript III reverse transcriptase (Invitrogen®) and NGS libraries were prepared using NEBNext Ultra II DNA Library Prep Kit (New England Biolabs®). Final products were sequenced by using the Illumina technology (NextSeq 500/500 Mid 2 × 150 ﬂow cell). Sequencing data were analyzed and reactivity maps were derived using ShapeMapper287. In the end, the 306 selected sequences were probed in the following conditions:
+• 30 ∘C, without Mg2+ and without SAM. • 30 ∘C, with magnesium (Mg2+). • 30 ∘C, with magnesium and two concentrations (0.1 and
+1mM) of SAM.
+
+Each probing reaction was repeated in triplicate. The two SAM concentrations were analyzed together to improve statistics, since we found no signiﬁcant effect of varying the SAM concentration in the reactivity responses of the aptamers (see Supplementary Fig. S21). The reading efﬁciency per site (read depths reported by Shapemapper) is plotted for the tested aptamers as grouped by primers in Supplementary Figs. S27, S28 and S29.
+
+Manual inspection of reactivity proﬁles. IPANEMAP88 was used to generate RNA secondary structure models for each sequences. For manual inspection, we considered the reactivity of the nucleotides known to be directly involved in SAM binding (U7, G11, A46, U69, G70, U103) and of those known to be protected from shape reactivity in the closed stated, i.e., nucleotides in P1 (1–8; 101–108), in the pseudoknot (25–28; 77–80), those involved in the three base triple interactions (24, 73, 74, 76, 100). Nucleotide numbering follows the proﬁle shown in Fig. 1C. An aptamer was considered to bind SAM if at least three of these elements are noticeably less reactive upon SAM addition, and if none of the binding determinant remain highly reactive. Note that P1 and the Pk are each considered as one element, and that some of the elements may be unreactive even in absence of SAM.
+
+Statistical analysis of reactivities Reactivity deﬁnition. SHAPE-MaP experiments result in measurements of sequencing error rates at each site of the RNA sequence, that correlate to the locations where the SHAPE probe has reacted with the RNA. For each site i = 1, …, N of a sequence n, the reactivity is deﬁned by ref. 42:
+
+rin
+
+=
+
+min À uin din
+
+ð6Þ
+
+where min is the mutation rate in presence of the reagent, uin is the mutation rate in its absence accounting for mutational background of the experiment, and din is the mutation rate in a denaturating condition where the RNA is expected to be unfolded, intended to cancel sequence-dependent biases. Working with rin is usually better since this form should cancel site-dependent biases in the raw SHAPE mutation rates, min. The basis of the SHAPE-MaP procedure relies on differences in the distribution of reactivities in base-paired and unpaired sites42. We have conﬁrmed such differences are observed in our data in Fig. 7 (and also Supplementary Fig. S13).
+
+Statistical analysis. The ﬁnite number of sequencing reads collected at a site implies a statistical error in the reactivity computed by Eq. (6).
+Therefore, we cannot directly access the true reactivity rin at a site, but rather an experimental measurement ~rin that ﬂuctuates according to the number of reads taken at the site. To model this uncertainty, we
+make the simplifying assumption that the ideal reactivity of a site, rin, depends only on whether the site is base-paired (bp) or not (np). Under
+this assumption, we can write:
+
+Pinð~rinj bpÞ Pinð~rinj npÞ
+
+=
+
+R R
+
+Pðrj bpÞPinð~rinjrÞdr Pðrj npÞPinð~rinjrÞdr
+
+ð7Þ
+
+where: • Pinð~rinj bpÞ is the probability of measuring reactivity ~rin at site i of sequence n, given that the site is base-paired and conditioned on
+the ﬁnite number of reads taken at this position. • Pinð~rinjrÞ is the probability of measuring reactivity ~rin at site i of
+sequence n, on account of ﬂuctuations due to a ﬁnite number of
+reads, conditioned on this site having a real reactivity of r. • P(r∣bp) is the probability distribution of reactivities of base-paired
+sites, at inﬁnite read-depth, assumed to be homogeneous
+across sites. • Pinð~rinj npÞ and P(r∣np) are deﬁned in a similar manner for non-
+paired sites.
+
+We approximate the distributions P(r∣bp) and P(r∣np) by kernel density estimators ﬁt on the corresponding empirical histograms (shown in Fig. 7A for the ﬁrst experiment). The kernel function used corresponds to a standard normal, with a bandwidth set according to the Silverman rule89. To better estimate the histograms, we use the experimental conditions with SAM, where the secondary structure of the aptamer is expected to be more stable. We also ﬁnd that these histograms can depend on the particular experiment, and therefore we ﬁtted P(r∣bp), P(r∣np) for each replicate.
+Applying Bayes theorem90 in Eq. (7), we can write:
+
+P in ð~r in j P in ð~r in j
+
+bpÞ npÞ
+
+=
+
+R R
+
+ðPðrj bpÞ=PðrÞÞPinðrj~rinÞdr ðPðrj npÞ=PðrÞÞPinðrj~rinÞdr
+
+ð8Þ
+
+where P(r) is the histogram of real reactivities, regardless of whether a site is paired or not. The posterior Pinðrj~rinÞ quantiﬁes the uncertainty of the real reactivity r at site i of sequence n, conditioned on our information of the measurement taken at this site. This uncertainty arises from the ﬁnite sequencing reads available, which induce an experimental error in our estimate of the quantities m, u, d appearing in Eq. (6). Since the mutation count at a site can be modeled by a Poisson distribution42, the posteriors of the mutation rates m, u, d are Gamma distributions, with a convenient choice of conjugate prior90. Then, we can produce a Monte-Carlo estimate of Pinðrj~rinÞ by sampling the posterior Gamma distributions of m, u, d, and computing the reactivity through Eq. (6). If the sampled reactivities fall predominantly far in the tails of the histograms P(r∣bp) or P(r∣np), respectively, the reactivity measurement is discarded as an outlier. In practice, we ﬁnd that 1000 samples for each site are sufﬁcient. These samples can then be used to approximate the numerator and denominator of the righthand side of Eq. (8). In this way, we produce estimates of the ratios Pinð~rinj bpÞ=Pinð~rinj npÞ, quantifying the odds that a site is paired. Supplementary Fig. S23B shows a scatter plot of reactivities in our dataset, with the standard-error estimated by the standard SHAPEMapper pipeline42 (which does a ﬁrst-order error propagation through the Poisson count statistics), with each point colored according to the value of the log-odds-ratio Eq. (8). Dashed lines are approximate contours separating points that are over twice more likely to be paired (blue) or unpaired (red). The fact that these contours are not straight vertical lines indicates that, using Eq. (8), we are considering both the
+
+Nature Communications | (2025)16:11223
+
+15
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+reactivity value and its uncertainty in assessing the plausibility that a site is paired or not. A similar approach has been proposed by11,12. See also Supplementary Section I for further discussion and tests.
+
+Protection scores. We can exploit the likelihood ratios Pinð~rinj bpÞ=Pinð~rinj npÞ computed above to estimate the probability of the presence of a structural motif in a sequence. We deﬁne a motif of length 2L as a set of base-paired sites, M = fi1, j1, . . . , iL, jLg. For example, the P1 helix motif corresponds to {1, 108, 2, 107, …, 8, 101}. We then probabilistically assess the presence or absence of the motif M in
+molecule n by comparing the value of the protection score
+
+SnðMÞ
+
+=
+
+X
+i2M
+
+ ln Pin
+Pin
+
+ð~rin ð~rin
+
+j j
+
+bpÞ npÞ
+
+ð9Þ
+
+to some thresholds ± S0, see section “Restricted Boltzmann machines”. This approach allows us to combine multiple reactivity measurements into a robust probabilistic measure, achieving more statistical power than when site reactivities are analyzed one by one.
+This approach can be applied to SHAPE or DMS reactivity data. As DMS probing is efﬁcient in detecting interactions involving nucleotides A or C predominantly, we only consider DMS reactivities obtained at sites where the aptamer sequence has an A or C. The basepairing histograms P(r∣bp) and P(r∣np) for DMS, shown Fig. 7B, are estimated using only reactivities measured at sites with A or C nucleotides.
+
+Fig. S33). As with SHAPE, the inconclusive rate increases with the read depth.
+SHAPE protection scores are in agreement with consensus secondary structure Sequence homologs in the RF00162 family are collected based on similarity to a group of manually curated sequences in the seed. Overall, for many of these sequences (both in the seed and in the full alignment), direct experimental evidence of their actual behavior and structure is limited, except for speciﬁc cases, such as the Thermoanaerobacter teng- congensis and the Bacillus sub- tilis yitJ SAM riboswitches, which have been extensively studied in the literature fueled by detailed knowledge of their published crystalized structures35,51. For many other sequences in the MSA, their actual behavior is at most hypothesized based on indirect evidence.
+We have here obtained detailed SHAPE data of Bseed = 151 sequences of the seed alignment. Our data shows that, in average, these sequences are compatible with the consensus secondary structure of the RF00162 family, shown in Fig. 1B. Indeed, we have computed the average protection scores hSðiÞi for each site i, over the sequences in the seed alignment probed in our experiments,
+
+hSðiÞiseed
+
+=
+
+1 Bseed
+
+X n2seed
+
+ P
+ln P
+
+in in
+
+ð~rin ð~rin
+
+j j
+
+bpÞ npÞ
+
+ð12Þ
+
+Combining SHAPE and DMS data. When both SHAPE and DMS data are available for the same aptamer, we can combine them to obtain better predictions about the base-pairing status of a site. Since the SHAPE and DMS reactivities are obtained in independent experiments,
+
+Pð~rin, SHAPE, ~rin, DMSjbpÞ = Pð~rin, SHAPEjbpÞ × Pð~rin, DMSjbpÞ
+
+ð10Þ
+
+where ~rin, SHAPE and ~rin, DMS denote SHAPE and DMS reactivity data at the same site i of aptamer n. This independence implies that the logodds ratio of the pairing status of a site or a structural motif (as in Eq. (9)), in presence of both kinds of data, can be computed by simply adding the protection scores obtained from each kind of probing alone:
+
+Stot:ðMÞ = SSHAPEðMÞ + SDMSðMÞ
+
+ð11Þ
+
+where SSHAPE is the protection score obtained from SHAPE data, and SDMS the protection score obtained from DMS data.
+Error bars on the rates of responsive aptamers. Given Nconc. conclusive probed sequences, Nresp. of which are found to be globally responsive, we estimate the response rate by p = Nresp./Nconc.. The uncerptaﬃiﬃnﬃﬃﬃlﬃyﬃﬃﬃﬃﬃﬃﬃﬃﬃoﬃﬃﬃvﬃﬃeﬃﬃﬃrﬃﬃﬃﬃﬃﬃﬃﬃp is, according to the binomial law, err = pð1 À pÞ=Nconc:. The response rates in Figs. 7, 9 are reported as (p ± err) × 100%.
+We have investigated the dependence of these uncertainties on the SHAPE-Mapper read depths, which varies with the primers. Supplementary Fig. S32 shows that the inconclusive rate is strongly anticorrelated with the read depth. Both rates of responsive and nonresponsive sequences increase with the read depth, a consequence of the decrease of the statistical noise. To mitigate this statistical effect, throughout this work, the response rate is computed as the ratio of responsive molecules over the number of conclusive ones, compare top and bottom panels in Supplementary Fig. S32. The dispersion due to this statistical noise are accounted for by the error bars in the results shown in Fig. 7G as explained above. We have also investigated the dependence of DMS results on the read depth (Supplementary
+
+Figure 10B plots hSðiÞi in the conditions with SAM and without SAM. Overall, the averaged protection scores are in detailed agreement with the consensus secondary structure of the aptamer, depicted in Fig. 10A. Helices P2, P3, P4 are seen to be base-paired in average in all conditions, with a mild overall increase in the values of S with the addition of magnesium and then SAM, indicating overal structural stabilization. The central junction loop (CL), and the loops on the second helix L2, the third helix L3, and the fourth helix L4, are consistently measured as reactive when SAM is not present, indicating that these sites are unpaired, as expected. Besides these major structural motifs, we also appreciate ﬁner details such as the reactivity of single isolated bulge sites in positions 46 and 65 in absence of SAM. Next, comparing the behavior across different conditions, we appreciate the effect of magnesium and SAM on the structure. We highlight (in green) sites that change signiﬁcantly in response to SAM. These include sites in direct contact with SAM (as known from the crystal structure35), and other tertiary motifs known to form in response to SAM. We discuss these next.
+Selection of hallmark sites We selected 24 hallmark sites across the aptamer sequence, for which we could rationalize observed reactivity changes in response to SAM binding, and which are consistent with expectations from previous chemical probing studies on SAM-I riboswitches and previous structural data. These sites also exhibit signiﬁcant reactivity responses across natural sequences in our data, see Fig. 10. They are listed in Supplementary Table S2. In Supplementary Section Q we include further discussion and references to several previous literature reports justifying the choices of each of these sites.
+Our results are robust to minor variations in the selection of Hallmark sites used to evaluate the response of aptamers to SAM. For example, although we could not ﬁnd previous reports of reactivity responses in J4/1, we ﬁnd in some cases that sites 98 and 99 exhibit protection upon SAM binding (see Fig. 10). We tried adding few selected sites (such as 98, 99), or excluding some, and conﬁrmed that our main results (such as numbers of responsive sequences) remain unchanged. Additional results are reported in Supplementary Section Q.
+
+Nature Communications | (2025)16:11223
+
+16
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+Fig. 10 | Hallmark sites. A Annotated consensus secondary structure of the aptamer domain of the SAM-I riboswitch family (Rfam ID RF00162). B Average protection scores, hSðiÞi (see Eq. (12)) per site, of the natural probed sequences, for the two conditions: with SAM and no SAM. Error bars (standard deviation) are also
+
+shown. Both statistics are computed over the Bseed = 151 probed sequences in the seed alignment. Hallmark sites (Supplementary Table S2) are indicated with black triangles. C Average site reactivities with error bars (standard deviation).
+
+Principal component analysis
+We carried out a PCA of the natural MSA. First, we one-hot encode the
+natural sequences in a q × N × B binary tensor D, where B = 6161 is the number of sequences in the full MSA collected above. The tensor has Dain = 1 if sequence n of the alignment has symbol a ∈ {1, . . . , 5} at position i, and otherwise Dain = 0. We then compute a covariance tensor, deﬁned as follows
+
+!
+
+!
+
+C
+
+ab ij
+
+=
+
+1 B
+
+X
+n
+
+Dian Djbn
+
+À
+
+1 B
+
+X
+n
+
+Dain
+
+1 B
+
+X
+n
+
+Djbn
+
+ð13Þ
+
+We ﬂatten the tensor Caijb into a qN × qN matrix, and then perform a standard eigenvalue decomposition on it. Individual sequences are then projected along the two top components (with largest eigenvalue) of the decomposition.
+
+Reporting summary Further information on research design is available in the Nature Portfolio Reporting Summary linked to this article.
+Data availability
+Sequencing data and processed reactivity has been deposited to the Gene Expression Omnibus (GEO) database, under the accession GSE266263. All processed data and processing code is available on the accompanying Github repository84 (see “Code Availability”).
+Code availability
+The code used to develop the model, perform the analyses and generate results in this study is publicly available and has been deposited in Github at https://github.com/cossio/SamApp2025.jl, under MIT license. The speciﬁc version of the code associated with this publication is archived in Zenodo and is accessible via https://doi.org/10.5281/ zenodo.1723257384. The main repository (https://github.com/cossio/ SamApp2025.jl) is provided as an open-source Julia91,92 package. We also provide an implementation of RBM in Python at https://github. com/cossio/SamApp2024Pyand an example Google Colab notebook at https://colab.research.google.com/drive/1nOfFLWCwLy7a0aZ52cF HKUfF7erAMp5f?usp=sharing.
+
+References
+1. Sudarsan, N. et al. Tandem riboswitch architectures exhibit complex gene control functions. Science 314, 300–304 (2006).
+2. Stoddard, C. D. & Batey, R. T. Mix-and-match riboswitches. ACS Chem. Biol. 1, 751–754 (2006).
+
+3. Rodionov, D. A., Dubchak, I., Arkin, A., Alm, E. & Gelfand, M. S. Reconstruction of regulatory and metabolic pathways in metalreducing δ-proteobacteria. Genome Biol. 5, 1–27 (2004).
+4. Mandal, M. et al. A glycine-dependent riboswitch that uses cooperative binding to control gene expression. Science 306, 275–279 (2004).
+5. Kavita, K. & Breaker, R. R. Discovering riboswitches: the past and the future. Trends Biochem. Sci. 48, 119–141 (2023).
+6. Nawrocki, E. P. & Eddy, S. R. Infernal 1.1: 100-fold faster RNA homology searches. Bioinformatics 29, 2933–2935 (2013).
+7. Michel, F. & Westhof, E. Modelling of the three-dimensional architecture of group I catalytic introns based on comparative sequence analysis. J. Mol. Biol. 216, 585–610 (1990).
+8. Cannone, J. J. et al. The Comparative RNA Web (CRW) site: an online database of comparative sequence and structure information for ribosomal, intron, and other RNAs. BMC Bioinform. 3, 1–31 (2002).
+9. Rivas, E., Lang, R. & Eddy, S. R. A range of complex probabilistic models for RNA secondary structure prediction that includes the nearest-neighbor model and more. RNA 18, 193–212 (2012).
+10. Gutell, R. R., Lee, J. C. & Cannone, J. J. The accuracy of ribosomal RNA comparative structure models. Curr. Opin. Struct. Biol. 12, 301–310 (2002).
+11. Eddy, S. R. Computational analysis of conserved RNA secondary structure in transcriptomes and genomes. Annu. Rev. Biophys. 43, 433–456 (2014).
+12. Sükösd, Z., Swenson, M. S., Kjems, J. & Heitsch, C. E. Evaluating the accuracy of shape-directed RNA secondary structure predictions. Nucleic Acids Res. 41, 2807–2816 (2013).
+13. De Leonardis, E. et al. Direct-coupling analysis of nucleotide coevolution facilitates RNA secondary and tertiary structure prediction. Nucleic Acids Res. 43, 10444–10455 (2015).
+14. Weinreb, C. et al. 3d rna and functional interactions from evolutionary couplings. Cell 165, 963–975 (2016).
+15. Rivas, E. RNA structure prediction using positive and negative evolutionary information. PLoS Comput. Biol. 16, e1008387 (2020).
+16. Watkins, A. M., Rangan, R. & Das, R. Farfar2: improved de novo Rosetta prediction of complex global RNA folds. Structure 28, 963–976 (2020).
+17. Townshend, R. J. et al. Geometric deep learning of RNA structure. Science 373, 1047–1051 (2021).
+18. Pearce, R., Omenn, G. S. & Zhang, Y. De novo RNA tertiary structure prediction at atomic resolution using geometric potentials from deep learning. bioRxiv https://doi.org/10.1101/2022.05.15. 491755 (2022).
+
+Nature Communications | (2025)16:11223
+
+17
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+19. Jumper, J. et al. Highly accurate protein structure prediction with alphafold. Nature 596, 583–589 (2021).
+20. Szikszai, M., Wise, M., Datta, A., Ward, M. & Mathews, D. H. Deep learning models for RNA secondary structure prediction (probably) do not generalize across families. Bioinformatics 38, 3892–3899 (2022).
+21. Qiu, X. Sequence similarity governs generalizability of de novo deep learning models for RNA secondary structure prediction. PLoS Comput. Biol. 19, e1011047 (2023).
+22. Martini, L. et al. In vitro selection for small-molecule-triggered strand displacement and riboswitch activity. ACS Synth. Biol. 4, 1144–1150 (2015).
+23. Groher, A.-C. et al. Tuning the performance of synthetic riboswitches using machine learning. ACS Synth. Biol. 8, 34–44 (2018).
+24. Angenent-Mari, N. M., Garruss, A. S., Soenksen, L. R., Church, G. & Collins, J. J. A deep learning approach to programmable RNA switches. Nat. Commun. 11, 5057 (2020).
+25. Iwano, N., Adachi, T., Aoki, K., Nakamura, Y. & Hamada, M. Generative aptamer discovery using raptgen. Nat. Comput. Sci. 2, 378–386 (2022).
+26. Di Gioacchino, A. et al. Generative and interpretable machine learning for aptamer design and analysis of in vitro sequence selection. PLoS Comput. Biol. 18, e1010561 (2022).
+27. Fernandez-de Cossio-Diaz, J., Uguzzoni, G. & Pagnani, A. Unsupervised inference of protein ﬁtness landscape from deep mutational scan. Mol. Biol. Evol. 38, 318–328 (2021).
+28. Flamm, C., Hofacker, I. L., Maurer-Stroh, S., Stadler, P. F. & Zehl, M. Design of multistable RNA molecules. RNA 7, 254–265 (2001).
+29. Yao, H.-T., Ponty, Y. & Will, S. Developing complex RNA design applications in the Infrared framework. In RNA Folding—Methods and Protocols. https://hal.science/hal-03711828 (2022).
+30. Vicens, Q. & Kieft, J. S. Thoughts on how to think (and talk) about RNA structure. Proc. Natl. Acad. Sci. 119, e2112677119 (2022).
+31. Price, I. R., Grigg, J. C. & Ke, A. Common themes and differences in SAM recognition among SAM riboswitches. Biochim. Biophys. Acta 1839, 931–938 (2014).
+32. Grundy, F. J. & Henkin, T. M. The S box regulon: a new global transcription termination control system for methionine and cysteine biosynthesis genes in gram-positive bacteria. Mol. Microbiol. 30, 737–749 (1998).
+33. Batey, R. T. Recognition of S-adenosylmethionine by riboswitches. Wiley Interdiscip. Rev. RNA 2, 299–311 (2011).
+34. Roy, S., Onuchic, J. N. & Sanbonmatsu, K. Y. Cooperation between magnesium and metabolite controls collapse of the sam-I riboswitch. Biophys. J. 113, 348–359 (2017).
+35. Montange, R. K. & Batey, R. T. Structure of the S-adenosylmethionine riboswitch regulatory mRNA element. Nature 441, 1172–1175 (2006).
+36. Tubiana, J., Cocco, S. & Monasson, R. Learning protein constitutive motifs from sequence data. Elife 8, e39397 (2019).
+37. Bravi, B. et al. RBM-MHC: a semi-supervised machine-learning method for sample-speciﬁc prediction of antigen presentation by HLA-I alleles. Cell Syst. 12, 195–202 (2021).
+38. Bravi, B. et al. A transfer-learning approach to predict antigen immunogenicity and T-cell receptor speciﬁcity. ELife 12, e85126 (2023).
+39. Meysman, P. et al. Benchmarking solutions to the T-cell receptor epitope prediction problem: IMMREP22 workshop report. ImmunoInformatics 9, 100024 (2023).
+40. Malbranke, C. et al. Computational design of novel Cas9 PAMinteracting domains using evolution-based modelling and structural quality assessment. PLOS Comput. Biol. 19, e1011621 (2023).
+41. Kalvari, I. et al. Rfam 14: expanded coverage of metagenomic, viral and microRNA families. Nucleic Acids Res. 49, D192–D200 (2021).
+
+42. Siegfried, N. A., Busan, S., Rice, G. M., Nelson, J. A. & Weeks, K. M. RNA motif discovery by shape and mutational proﬁling (shapemap). Nat. Methods 11, 959–965 (2014).
+43. De Bisschop, G. et al. Progress toward shape constrained computational prediction of tertiary interactions in RNA structure. Non Coding RNA 7, 71 (2021).
+44. Mitchell III, D., Cotter, J., Saleem, I. & Mustoe, A. M. Mutation signature ﬁltering enables high-ﬁdelity RNA structure probing at all four nucleobases with dms. Nucleic Acids Res. 51, 8744–8757 (2023).
+45. Durbin, R., Eddy, S. R., Krogh, A. & Mitchison, G. Biological Sequence Analysis: Probabilistic Models of Proteins and Nucleic Acids (Cambridge University Press, 1998).
+46. Kalvari, I. et al. Non-coding RNA analysis using the RFAM database. Curr. Protoc. Bioinform. 62, e51 (2018).
+47. Trausch, J. J. et al. Structural basis for diversity in the SAM clan of riboswitches. Proc. Natl. Acad. Sci. 111, 6624–6629 (2014).
+48. Heppell, B. et al. Molecular insights into the ligand-controlled organization of the sam-i riboswitch. Nat. Chem. Biol. 7, 384–392 (2011).
+49. Parmar, S. et al. Mechanistic analysis of riboswitch ligand interactions provides insights into pharmacological control over gene expression. Nat. Commun. 15, 8173 (2024).
+50. Rice, G. M., Busan, S., Karabiber, F., Favorov, O. V. & Weeks, K. M. Shape analysis of small RNAs and riboswitches. In Methods in Enzymology Vol. 549, 165–187 (Elsevier, 2014).
+51. Lu, C. et al. SAM recognition and conformational switching mechanism in the Bacillus subtilis yitJ S box/SAM-I riboswitch. J. Mol. Biol. 404, 803–818 (2010).
+52. Hennelly, S. P., Novikova, I. V. & Sanbonmatsu, K. Y. The expression platform and the aptamer: cooperativity between Mg2+ and ligand in the sam-I riboswitch. Nucleic acids Res. 41, 1922–1935 (2013).
+53. Hajdin, C. E. et al. Accurate shape-directed RNA secondary structure modeling, including pseudoknots. Proc. Natl. Acad. Sci. 110, 5498–5503 (2013).
+54. Hall, I., O’Steen, M., Gold, S., Keane, S. C. & Weidmann, C. A. Template switching enables chemical probing of native RNA structures. RNA 31, 113–125 (2025).
+55. Berman, K. E., Steans, R., Hertz, L. M. & Lucks, J. B. A transient intermediate RNA structure underlies the regulatory function of the E. coli thib tpp translational riboswitch. RNA 29, 1658–1672 (2023).
+56. Haller, A., Soulière, M. F. & Micura, R. The dynamic nature of RNA as key to understanding riboswitch mechanisms. Acc. Chem. Res. 44, 1339–1348 (2011).
+57. Tijerina, P., Mohr, S. & Russell, R. Dms footprinting of structured RNAs and RNA–protein complexes. Nat. Protoc. 2, 2608–2623 (2007).
+58. Sanduni Deenalattha, D. H. et al. Characterizing 3d rna structural features from dms reactivity. bioRxivhttps://www.biorxiv.org/ content/early/2025/02/25/2024.11.21.624766 (2025).
+59. Stoddard, C. D. et al. Free state conformational sampling of the SAM-I riboswitch aptamer domain. Structure 18, 787–797 (2010).
+60. Weigand, J. E. et al. Mechanistic insights into an engineered riboswitch: a switching element which confers riboswitch activity. Nucleic acids Res. 39, 3363–3372 (2011).
+61. Hoetzel, J. & Suess, B. Structural changes in aptamers are essential for synthetic riboswitch engineering. J. Mol. Biol. 434, 167631 (2022).
+62. Rivoire, O. How ﬂexibility can enhance catalysis. Phys. Rev. Lett. 131, 088401 (2023).
+63. Lorenz, R. et al. Viennarna package 2.0. Algorithms Mol. Biol. 6, 1–14 (2011).
+64. Cocco, S., De Martino, A., Pagnani, A. Weigt, M. & Ritort F. Statistical-physics of biological molecules. In Spin Glass Theory and Far Beyond - Replica Symmetry Breaking after 40 years (eds Charbonneau, P. et al.) vol. 26, 523–560 (World Scientiﬁc, 2023).
+
+Nature Communications | (2025)16:11223
+
+18
+
+Article
+
+https://doi.org/10.1038/s41467-025-66265-y
+
+65. Chappell, J., Takahashi, M. K. & Lucks, J. B. Creating small transcription activating RNAs. Nat. Chem. Biol. 11, 214–220 (2015).
+66. Sharma, V., Nomura, Y. & Yokobayashi, Y. Engineering complex riboswitch regulation by dual genetic selection. J. Am. Chem. Soc. 130, 16310–16315 (2008).
+67. Jeancolas, C. et al. RNA diversiﬁcation by a self-reproducing ribozyme revealed by deep sequencing and kinetic modelling. Chem. Commun. 57, 7517–7520 (2021).
+68. Turner, D. H. & Mathews, D. H. Nndb: the nearest neighbor parameter database for predicting stability of nucleic acid secondary structure. Nucleic Acids Res. 38, D280–D282 (2010).
+69. Lee, J. et al. RNA design rules from a massive open laboratory. Proc. Natl. Acad. Sci. 111, 2122–2127 (2014).
+70. Nawrocki Eric, P. & Eddy Sean, R. I. Infernal 1.1: 100-fold faster RNA homology searches. Bioinformatics 29, 2933–2935 (2013).
+71. Boussebayle, A. et al. Next-level riboswitch developmentimplementation of capture-selex facilitates identiﬁcation of a new synthetic riboswitch. Nucleic Acids Res. 47, 4883–4895 (2019).
+72. Calvanese, F., Lambert, C. N., Nghe, P., Zamponi, F. & Weigt, M. Towards parsimonious generative modeling of RNA families. Nucleic Acids Res. 52, 5465–5477 (2024).
+73. Sumi, S., Hamada, M. & Saito, H. Deep generative design of RNA family sequences. Nat. Methods 21, 435–443 (2024).
+74. Barrick, J. E. et al. New RNA motifs suggest an expanded scope for riboswitches in bacterial genetic control. Proc. Natl. Acad. Sci. 101, 6421–6426 (2004).
+75. Sudarsan, N. et al. Riboswitches in eubacteria sense the second messenger cyclic di-GMP. Science 321, 411–413 (2008).
+76. Nawrocki, E. P. & Eddy, S. R. INFERNAL User’s Guide: Sequence Analysis Using Proﬁles of RNA Sequence And Secondary Structure Consensus (INFERNAL Development Team, 2005).
+77. Hinton, G. E. A practical guide to training restricted Boltzmann machines. In Neural Networks: Tricks of the Trade 599–619 (Springer, 2012).
+78. Shimagaki, K. & Weigt, M. Selection of sequence motifs and generative Hopﬁeld-Potts models for protein families. Phys. Rev. E 100, 032128 (2019).
+79. Russ, W. P. et al. An evolution-based model for designing chorismate mutase enzymes. Science 369, 440–445 (2020).
+80. Cocco, S., Feinauer, C., Figliuzzi, M., Monasson, R. & Weigt, M. Inverse statistical physics of protein sequences: a key issues review. Rep. Prog. Phys. 81, 032601 (2018).
+81. Weigt, M., White, R. A., Szurmant, H., Hoch, J. A. & Hwa, T. Identiﬁcation of direct residue contacts in protein–protein interaction by message passing. Proc. Natl Acad. Sci. 106, 67–72 (2009).
+82. Morcos, F. et al. Direct-coupling analysis of residue coevolution captures native contacts across many protein families. Proc. Natl. Acad. Sci. 108, E1293–E1301 (2011).
+83. Zuker, M. & Sankoff, D. RNA secondary structures and their prediction. Bull. Math. Biol. 46, 591–621 (1984).
+84. Fernandez-de-Cossio-Diaz, Jorge. cossio/samapp2025.jl: natcomm. https://doi.org/10.5281/zenodo.17232573 (2025).
+85. Hardouin, P., Lyonnet du Moutier, F.-X. & Sargueil, B. SHAPE Probing to Screen Computationally Designed RNA 177–191 https://doi.org/ 10.1007/978-1-0716-4079-1_12 (Springer US, 2025).
+86. Deforges, J., Chamond, N. & Sargueil, B. Structural investigation of HIV-1 genomic RNA dimerization process reveals a role for the major splice-site donor stem loop. Biochimie 94, 1481–1489 (2012).
+87. Busan, S. & Weeks, K. M. Accurate detection of chemical modiﬁcations in RNA by mutational proﬁling (map) with shapemapper 2. RNA 24, 143–148 (2018).
+88. Saaidi, A., Allouche, D., Regnier, M., Sargueil, B. & Ponty, Y. IPANEMAP: integrative probing analysis of nucleic acids empowered by multiple accessibility proﬁles. Nucleic Acids Res. 48, 8276–8289 (2020).
+
+89. Silverman, B. W. Density Estimation for Statistics and Data Analysis Vol. 26 (CRC Press, 1986).
+90. MacKay, D. J. Information Theory, Inference and Learning Algorithms (Cambridge University Press, 2003).
+91. Bezanson, J., Edelman, A., Karpinski, S. & Shah, V. B. Julia: a fresh approach to numerical computing. SIAM Rev. 59, 65–98 (2017).
+92. Danisch, S. & Krumbiegel, J. Makie.jl: ﬂexible high-performance data visualization for Julia. J. Open Source Softw. 6, 3349 (2021).
+93. Darty, K., Denise, A. & Ponty, Y. Varna: interactive drawing and editing of the RNA secondary structure. Bioinformatics 25, 1974 (2009).
+94. Tareen, A. & Kinney, J. B. Logomaker: beautiful sequence logos in Python. Bioinformatics 36, 2272–2274 (2020).
+Acknowledgements
+We are grateful to Sean R. Eddy and Eric P. Nawrocki for helpful discussions about Infernal. This work is principally supported by ANR Decrypted 19-CE30-0021-01. Additional funding: PSL AI Junior Fellow program (J.F.d.C.D.); ANR 19-CE30-0021-03, ANR 20-CE12-0026-02, ANR 19-CE45-0023-02, ANR 21-CE45-0034-03 (P.H. and F.X.L.d.M.).
+Author contributions
+S.C., R.M., J.F.d.C.D., B.S. designed the work, interpreted the data and wrote the paper. S.C., R.M., J.F.d.C.D. designed new methods to analyse the data and revised the work. P.H., F.X.L.d.M., B.S. performed the experiments and analyzed the data. Y.P., B.M., A.D.G. contributed to the data analysis.
+Competing interests
+The authors declare no competing interests.
+Additional information
+Supplementary information The online version contains supplementary material available at https://doi.org/10.1038/s41467-025-66265-y.
+Correspondence and requests for materials should be addressed to Bruno Sargueil, Rémi Monasson or Simona Cocco.
+Peer review information Nature Communications thanks Luis Soenksen and the other, anonymous, reviewer(s) for their contribution to the peer review of this work.
+Reprints and permissions information is available at http://www.nature.com/reprints
+Publisher’s note Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional afﬁliations.
+Open Access This article is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License, which permits any non-commercial use, sharing, distribution and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence, and indicate if you modiﬁed the licensed material. You do not have permission under this licence to share adapted material derived from this article or parts of it. The images or other third party material in this article are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included in the article’s Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the copyright holder. To view a copy of this licence, visit http:// creativecommons.org/licenses/by-nc-nd/4.0/.
+© The Author(s) 2025
+
+Nature Communications | (2025)16:11223
+
+19
+
+

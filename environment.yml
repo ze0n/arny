@@ -1,0 +1,43 @@
+# conda env for InterfaceHack prep
+#   mamba env create -f environment.yml   (or: conda env create -f environment.yml)
+#   conda activate arny
+#   python scripts/smoke_test.py
+#
+# GPU note: this pins the CUDA 12.1 pytorch wheels, matching what ProRB's README expects and
+# what current RNA-LM stacks are tested against. On a CPU-only machine, drop pytorch-cuda.
+name: arny
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.10
+  - pip
+  # --- RNA structure: the highest value-per-minute dependency here ---
+  - viennarna          # RNAfold, base-pair probabilities, accessibility
+  # --- classical ML / data ---
+  - numpy
+  - pandas
+  - scipy
+  - scikit-learn
+  - joblib
+  - matplotlib
+  - seaborn
+  - jupyterlab
+  # --- sequence utilities ---
+  - biopython
+  - mmseqs2            # clustering for leakage-controlled splits on unequal-length sequences
+  - pip:
+      # torch: install the CUDA build explicitly, see below
+      - torch --index-url https://download.pytorch.org/whl/cu121
+      - catboost
+      - transformers
+      - huggingface_hub
+      - multimolecule   # RNA-FM, RNA-ERNIE, RNA-BERT, bpfold... (AGPL-3.0-or-later)
+      - anthropic       # Claude API
+      - streamlit       # for the mutation-explorer / design-panel demo
+      - plotly
+      - rapidfuzz       # edit distance, if sequences are not all the same length
+      - tqdm
+# Optional, large, install separately only if you intend structure work (see docs/04-resources.md):
+#   pip install boltz          # protein-RNA co-folding, MIT, folds RNA from sequence alone
+#   pip install esm            # ESMFold2 / ESMFold2-Fast, MIT, ~28 GB of weights
