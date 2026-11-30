@@ -57,11 +57,21 @@ def _physchem_table(seqs: list[str], kind: str, structure: bool) -> pd.DataFrame
     return out.astype(np.float32)
 
 
-def _cached(name: str, seqs: list[str], builder) -> pd.DataFrame:
+def _cached(name: str, seqs: list[str], builder, params: object = None) -> pd.DataFrame:
+    """Cache a feature block per (sequence set, BUILDER PARAMETERS).
+
+    `params` is not optional in spirit. Keying on the sequences alone makes two different
+    feature definitions collide: rna_kmer with k=[3,4] and k=[3,4,5,6] hash identically, so the
+    second silently reads the first's parquet and the 5-/6-mers are never computed. That is a
+    silent wrong answer -- the run completes, logs a plausible number, and reports NO effect.
+    Found 2026-11-30: H07 (longer k-mers) came back identical to the baseline to three decimals
+    on all four axes, which is what tipped it off.
+    """
     CACHE.mkdir(parents=True, exist_ok=True)
     import hashlib
 
-    key = hashlib.sha256(("|".join(sorted(seqs))).encode()).hexdigest()[:12]
+    blob = "|".join(sorted(seqs)) + "||params=" + repr(params)
+    key = hashlib.sha256(blob.encode()).hexdigest()[:12]
     path = CACHE / f"{name}_{key}.parquet"
     if path.exists():
         return pd.read_parquet(path)
@@ -81,18 +91,21 @@ def build(df: pd.DataFrame, cfg: dict[str, Any]) -> tuple[np.ndarray, list[str]]
     blocks: list[pd.DataFrame] = []
 
     if f["rna_kmer"]:
-        t = _cached("rna_kmer", apt_u, lambda s: _kmer_table(s, f["rna_kmer_k"], "ACGU", "rna"))
+        t = _cached("rna_kmer", apt_u, lambda s: _kmer_table(s, f["rna_kmer_k"], "ACGU", "rna"),
+                     params=("k", tuple(f["rna_kmer_k"])))
         blocks.append(t.reindex(apt).reset_index(drop=True))
     if f["rna_physchem"] or f["rna_structure"]:
         nm = "rna_pc_struct" if f["rna_structure"] else "rna_pc"
-        t = _cached(nm, apt_u, lambda s: _physchem_table(s, "rna", f["rna_structure"]))
+        t = _cached(nm, apt_u, lambda s: _physchem_table(s, "rna", f["rna_structure"]),
+                     params=("struct", bool(f["rna_structure"])))
         blocks.append(t.reindex(apt).reset_index(drop=True))
     if f["protein_physchem"]:
-        t = _cached("prot_pc", prot_u, lambda s: _physchem_table(s, "protein", False))
+        t = _cached("prot_pc", prot_u, lambda s: _physchem_table(s, "protein", False), params=("pc",))
         blocks.append(t.reindex(prot).reset_index(drop=True))
     if f["protein_kmer"]:
         aa = "ACDEFGHIKLMNPQRSTVWY"
-        t = _cached("prot_kmer", prot_u, lambda s: _kmer_table(s, f["protein_kmer_k"], aa, "prot"))
+        t = _cached("prot_kmer", prot_u, lambda s: _kmer_table(s, f["protein_kmer_k"], aa, "prot"),
+                     params=("k", tuple(f["protein_kmer_k"])))
         blocks.append(t.reindex(prot).reset_index(drop=True))
     if f.get("plate_features") and "plate" in df.columns:
         blocks.append(
