@@ -59,7 +59,7 @@ python -m arny.report --compare <run_a> <run_b>           # paired bootstrap, th
 
 <!-- generated: scripts/hyp_index.py -- do not edit below -->
 
-22 hypotheses: **5** tested · **16** proposed · **1** rejected
+23 hypotheses: **5** tested · **17** proposed · **1** rejected
 
 | id | hypothesis | status | tier | cost | config patch |
 |---|---|---|---|---|---|
@@ -68,7 +68,7 @@ python -m arny.report --compare <run_a> <run_b>           # paired bootstrap, th
 | [H09](H09-plate-artifact/hypothesis.md) | Plate position predicts brightness (a gain here is bad news) | tested | A | seconds | `features.plate_features=True` |
 | [H10](H10-rna-fm-embeddings/hypothesis.md) | A pretrained RNA language model beats k-mers | tested | A | ~10 min GPU for 50k seqs, then cached | `features.rna_embedding=multimolecule/rnafm` |
 | [H12](H12-latent-affinity/hypothesis.md) | Model the circuit's saturation instead of deleting it | tested | A | ~1 min GPU | `model.name=latent_affinity` |
-| [H03](H03-protein-mean-only/hypothesis.md) | Per-protein mean is most of the signal | proposed | A | seconds | `model.name=mean` |
+| [H03](H03-protein-side-only/hypothesis.md) | The protein side alone explains most of the signal | proposed | A | seconds | `features.rna_kmer=False`, `features.rna_physchem=False`, `features.rna_structure=False`, `features.protein_physchem=True` |
 | [H04](H04-ridge-vs-gbdt/hypothesis.md) | A linear model is enough: the landscape is additive | proposed | A | seconds | `model.name=ridge` |
 | [H05](H05-rna-structure/hypothesis.md) | Secondary structure gates binding | proposed | A | minutes (CPU) | `features.rna_structure=True` |
 | [H06](H06-rank-transform/hypothesis.md) | Rank-transforming brightness beats raw values | proposed | A | seconds | `data.y_transform=rank` |
@@ -84,4 +84,5 @@ python -m arny.report --compare <run_a> <run_b>           # paired bootstrap, th
 | [H19](H19-epistasis-head/hypothesis.md) | Pairwise interaction terms capture epistasis | proposed | B | ~2h build + ~1h GPU | `model.name=epistasis` |
 | [H20](H20-protein-electrostatics/hypothesis.md) | Electrostatics on a predicted protein structure | proposed | B | ~min/protein + build | `features.protein_electrostatics=True` |
 | [H21](H21-rbm-aptamer/hypothesis.md) | An RBM scores and generates aptamers | proposed | B | 1-2 CPU-hours + build | `model.name=rbm` |
+| [H23](H23-aptamer-side-only/hypothesis.md) | The aptamer side alone explains most of the signal | proposed | A | seconds | `features.protein_physchem=False`, `features.protein_kmer=False`, `features.rna_kmer=True`, `features.rna_physchem=True` |
 | [H22](H22-boltz-cofolding/hypothesis.md) | Co-folded structure contacts as features | ~~rejected~~ | C | tens of GPU-hours | `features.structure_contacts=True` |
