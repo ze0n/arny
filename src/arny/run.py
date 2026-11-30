@@ -41,8 +41,13 @@ def git_state() -> tuple[str, int]:
     try:
         sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
                              text=True, check=True).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain"], capture_output=True,
-                               text=True, check=True).stdout.strip()
+        # Scope the dirty check to CODE. runs/ and data/ are OUTPUTS of the run itself, so
+        # including them makes dirty=0 unreachable: appending to runs/log.csv dirties the tree
+        # before the second run even starts. Found 2026-11-30 after a 159-run sweep logged
+        # dirty=1 throughout while the only modified path was runs/log.csv.
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--", ":(exclude)runs", ":(exclude)data"],
+            capture_output=True, text=True, check=True).stdout.strip()
         return sha, int(bool(dirty))
     except Exception:
         return "nogit", 0
