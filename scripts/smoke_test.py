@@ -38,13 +38,22 @@ def main() -> None:
 
     def _torch():
         torch = importlib.import_module("torch")
-        if torch.cuda.is_available():
-            name = torch.cuda.get_device_name(0)
-            total = torch.cuda.get_device_properties(0).total_memory / 1e9
-            return torch, f"torch {torch.__version__}, CUDA OK: {name} ({total:.1f} GB)"
-        return torch, f"torch {torch.__version__}, CPU only (fine for M0/M2; you need a GPU for M3+)"
+        if not torch.cuda.is_available():
+            return torch, f"torch {torch.__version__}, CPU only (fine for M0/M2; GPU needed for M3+)"
+        name = torch.cuda.get_device_name(0)
+        total = torch.cuda.get_device_properties(0).total_memory / 1e9
+        cc = torch.cuda.get_device_capability(0)
+        archs = torch.cuda.get_arch_list()
+        # is_available() is NOT enough: a wheel built without this GPU's arch still reports True
+        # and then fails every kernel with cudaErrorNoKernelImageForDevice. Verified on a GTX 1080
+        # (sm_61) with torch 2.14.1+cu130 on 2026-11-29. So run a real kernel.
+        a = torch.randn(1024, 1024, device="cuda")
+        _ = (a @ a).sum().item()
+        torch.cuda.synchronize()
+        return torch, (f"torch {torch.__version__}, real matmul OK on {name} "
+                       f"({total:.1f} GB, sm_{cc[0]}{cc[1]}); wheel archs: {','.join(archs)}")
 
-    check("torch + CUDA", _torch)
+    check("torch + CUDA (real kernel)", _torch)
 
     def _vienna():
         RNA = importlib.import_module("RNA")
@@ -87,15 +96,23 @@ def main() -> None:
     check("multimolecule", _multimolecule)
 
     def _rnafm_cached():
+        import sys as _sys  # noqa: PLC0415
+        from pathlib import Path as _Path  # noqa: PLC0415
+
+        _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "src"))
+        from arny.paths import resolve  # noqa: PLC0415
+
         from transformers import AutoModel  # noqa: PLC0415
 
-        # local_files_only proves the weights are already on disk, which is the point of
-        # scripts/predownload.py. If this fails, you have not pre-downloaded.
+        # predownload.py snapshots into data/models/<org>__<name>/, not the HF cache, so resolve
+        # the repo id to that local path. local_files_only proves no network is touched: if this
+        # fails you have not pre-downloaded, and you will discover it on venue wifi instead.
         import multimolecule  # noqa: F401, PLC0415  (registers the model classes)
 
-        m = AutoModel.from_pretrained("multimolecule/rnafm", local_files_only=True)
+        src = resolve("multimolecule/rnafm", require_local=True)
+        m = AutoModel.from_pretrained(src, local_files_only=True)
         n = sum(p.numel() for p in m.parameters())
-        return m, f"RNA-FM cached locally, {n / 1e6:.1f}M params"
+        return m, f"RNA-FM loaded offline from {src}, {n / 1e6:.1f}M params"
 
     model = check("RNA-FM weights on disk", _rnafm_cached)
 
