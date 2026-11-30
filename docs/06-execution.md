@@ -2,7 +2,7 @@
 
 ## The real budget
 
-Hacking starts **12:00 Mon 1 Dec** and presentations are **17:00 Tue 2 Dec**. That is **29 hours wall
+Hacking starts **12:00 Tue 1 Dec** and presentations are **17:00 Wed 2 Dec**. That is **29 hours wall
 clock**, of which realistically **18–20 are productive** after dinner, sleep and the presentation prep.
 Plan for 20, and freeze at T+24.
 

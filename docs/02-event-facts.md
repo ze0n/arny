@@ -29,9 +29,9 @@ Inference and strategy live in `03-strategy.md`.
 
 ## Schedule
 
-**Mon 1 Dec** — 10:00 welcome coffee · 11:00 intro + **workshop** · 12:00 lunch, hacking starts ·
+**Tue 1 Dec** — 10:00 welcome coffee · 11:00 intro + **workshop** · 12:00 lunch, hacking starts ·
 18:00 dinner, hacking continues late.
-**Tue 2 Dec** — 09:00 breakfast + hacking · 12:00 lunch · **17:00 presentations** · 18:00 dinner ·
+**Wed 2 Dec** — 09:00 breakfast + hacking · 12:00 lunch · **17:00 presentations** · 18:00 dinner ·
 19:00 prizes · 20:00 drinks.
 
 **Real build time is ~26 hours of wall clock, not 48.** Hacking starts at noon on day 1 and the
