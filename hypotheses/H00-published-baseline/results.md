@@ -50,7 +50,7 @@ Pearson only to stay comparable with the paper. A Pearson gain on this label can
 Same model, same hyper-parameters, 3 seeds, only the split changes.
 
 ```bash
-python scripts/replicate_katz.py --model wl --axis random,unseen_site,unseen_design_class --seeds 0,1,2
+python scripts/replicate_katz.py --model wl --axis random,unseen_site,unseen_design --seeds 0,1,2
 ```
 
 Spearman:
@@ -59,7 +59,7 @@ Spearman:
 |---|---|---|---|
 | `random` — the paper's split | 0.394 | 0.410 | 0.395 |
 | `unseen_site` | 0.412 | 0.409 | 0.424 |
-| **`unseen_design_class`** | **0.336** | **0.227** | **0.341** |
+| **`unseen_design`** | **0.336** | **0.227** | **0.341** |
 
 Pearson on the same folds falls from 0.433 / 0.437 / 0.478 to **0.380 / 0.278 / 0.375**, i.e. from
 "above the published floor" to well below it, and AUC falls to 0.545–0.599.
@@ -79,7 +79,7 @@ designed the same way as sequences it has seen. The published numbers rest on a 
 near-identical family members across the fold, exactly as the dataset README warns.
 
 This is the honest baseline every later hypothesis is quoted against: **Spearman 0.23–0.34 on
-`unseen_design_class`**, not the 0.39–0.41 of the paper's split, and both read against the
+`unseen_design`**, not the 0.39–0.41 of the paper's split, and both read against the
 replicate ceiling of ≈ 0.87.
 
 ## 4. What the paper does not do, and the control that followed

@@ -6,7 +6,7 @@ directly comparable to theirs, and then the same models on splits that do not le
 
     python scripts/replicate_katz.py                          # paper protocol, both models
     python scripts/replicate_katz.py --axis all --seeds 0,1,2  # add the honest axes
-    python scripts/replicate_katz.py --model wl --axis unseen_design_class
+    python scripts/replicate_katz.py --model wl --axis unseen_design
 
 Axes:
     random               the paper's split. Near-identical design-family members span the fold,
@@ -17,8 +17,8 @@ Axes:
                          to 0.424 Spearman against random's 0.394 to 0.410. The axis only carries
                          information for the cross-protein model, where one site appears up to
                          three times.
-    unseen_design_class  whole design families held out: the strongest leak in the file, and the
-                         axis that actually costs something.
+    unseen_design        whole design families held out: the strongest leak in the file, and the
+                         axis that actually costs something. Named as in arny.splits.
     lopo_pp7 | lopo_ms2 | lopo_qb
                          one protein held out entirely. Needs --model cross or blind.
 """
@@ -46,9 +46,9 @@ PUBLISHED = {  # paper, held-out 20%, Pearson. WT-specific is the delta=C column
     "wt": {"range": (0.27, 0.59), "note": "Pearson 0.27-0.59 across proteins and both contexts"},
     "wl": {"range": (0.44, None), "note": "Pearson > 0.44 for each protein, AUC > 0.59"},
 }
-AXES = ("random", "unseen_site", "unseen_design_class")
+AXES = ("random", "unseen_site", "unseen_design")
 #: axes only the cross-protein model can run: a per-protein model has nothing to hold out.
-CROSS_AXES = ("random", "unseen_site", "unseen_design_class", "lopo_pp7", "lopo_ms2", "lopo_qb")
+CROSS_AXES = ("random", "unseen_site", "unseen_design", "lopo_pp7", "lopo_ms2", "lopo_qb")
 LOPO = {"lopo_pp7": "PP7", "lopo_ms2": "MS2", "lopo_qb": "Qb"}
 RBPS = ROOT / "sources" / "data_set" / "RBPs.csv"
 
@@ -84,7 +84,7 @@ def make_split(sub: pd.DataFrame, axis: str, seed: int, test_frac: float = 0.2):
         idx = rng.permutation(n)
         cut = int(n * (1 - test_frac))
         return idx[:cut], idx[cut:]
-    col = {"unseen_site": "aptamer_id", "unseen_design_class": "design_class"}[axis]
+    col = {"unseen_site": "aptamer_id", "unseen_design": "design_class"}[axis]
     groups = sub[col].to_numpy()
     uniq = rng.permutation(np.unique(groups))
     held, acc, target = set(), 0, test_frac * n

@@ -27,7 +27,7 @@ dropped and the MS2 wild type is corrected. Any of those could move the numbers 
 **What we measure.** Both models, per protein, on the paper's own protocol first — random 80/20,
 their published final hyper-parameters for the δ = C context (Tables 1 and 2) — reporting Pearson
 to compare with them and Spearman and AUC besides. Then the same models on the splits that do not
-leak: `unseen_site` and `unseen_design_class`.
+leak: `unseen_site` and `unseen_design`.
 
 **Falsified if:** the reproduced models land far outside the published Pearson range on the random
 split.
