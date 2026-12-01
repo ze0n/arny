@@ -34,6 +34,7 @@ HEADER = [
     "metric_name", "metric_value", "wall_s", "pred_path", "notes",
     "hypotheses", "config_hash", "git_commit", "dirty",
     "spearman", "pearson", "rmse", "replicate_ceiling", "y_transform", "timestamp",
+    "holdout_protein", "y_clip", "n_features",
 ]
 
 
@@ -66,6 +67,9 @@ def feature_tag(cfg: dict) -> str:
 #: a hypothesis may only be run once a human has moved it past `proposed`. The status lives in
 #: ONE place -- the frontmatter -- so there is never a second file to disagree with it.
 RUNNABLE_STATUS = ("validated", "tested")
+#: `not_applicable` = the real dataset has no such column/knob. Blocked like `proposed`,
+#: but for a reason that will not change, so --allow-proposed should not resurrect it silently.
+DEAD_STATUS = ("not_applicable", "rejected")
 
 
 def find_hypothesis(hid: str, folder: Path = Path("hypotheses")) -> Path:
@@ -99,6 +103,11 @@ def load_hypotheses(ids: list[str], folder: Path = Path("hypotheses"),
             raise ImportError("pyyaml is required to read hypothesis files")
 
         status = str(meta.get("status", "proposed"))
+        if status in DEAD_STATUS:
+            raise SystemExit(
+                f"{hid} is status '{status}': the real dataset does not support it.\n"
+                f"  Read the note at the top of {path}. --allow-proposed does not override this."
+            )
         if status not in RUNNABLE_STATUS and not allow_proposed:
             raise SystemExit(
                 f"{hid} is status '{status}'. Only {'/'.join(RUNNABLE_STATUS)} run by default.\n"
@@ -203,7 +212,7 @@ def _mlflow_close(mlf, scores: dict | None = None, extra: dict | None = None,
             pass
 
 
-def one_run(cfg: dict, df: pd.DataFrame, repl_ceiling: float | None, mlflow_on: bool) -> dict:
+def one_run(cfg: dict, df: pd.DataFrame, repl_ceiling: dict | None, mlflow_on: bool) -> dict:
     t0 = time.time()
     train, test, sinfo = splitmod.make_split(df, cfg)
     if len(test) == 0:
@@ -213,7 +222,9 @@ def one_run(cfg: dict, df: pd.DataFrame, repl_ceiling: float | None, mlflow_on: 
     y_raw = df[cfg["data"]["y_col"]].to_numpy(dtype=np.float64)
     chash = cfgmod.config_hash(cfg)
     sha, dirty = git_state()
-    run_id = f"{cfg['split']['axis']}-{cfg['model']['name']}-{chash}-s{cfg['seed']}"
+    # run_id carries the short SHA: without it two code versions share a filename and the
+    # earlier run's predictions are silently overwritten by the later one.
+    run_id = f"{cfg['split']['axis']}-{cfg['model']['name']}-{chash}-{sha}-s{cfg['seed']}"
 
     # Open the MLflow run BEFORE fitting: the run then shows up in the UI as RUNNING, with its
     # params and its per-epoch loss, instead of appearing only once everything is finished.
@@ -255,9 +266,12 @@ def one_run(cfg: dict, df: pd.DataFrame, repl_ceiling: float | None, mlflow_on: 
         "spearman": scores.get("spearman"),
         "pearson": scores.get("pearson"),
         "rmse": scores.get("rmse"),
-        "replicate_ceiling": repl_ceiling,
+        "replicate_ceiling": (repl_ceiling or {}).get("rho"),
         "y_transform": cfg["data"]["y_transform"],
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "holdout_protein": sinfo.get("holdout_protein", ""),
+        "y_clip": json.dumps(cfg["data"].get("y_clip")),
+        "n_features": len(names),
     }
 
     _mlflow_close(mlf, scores=scores, extra={"n_features": len(names), "wall_s": wall},
@@ -297,7 +311,9 @@ def append_rows(rows: list[dict]) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data", default=None, help="override data.path")
+    ap.add_argument("--data", default=None, help="override data.interactions")
+    ap.add_argument("--holdout-protein", default=None, choices=["PP7", "MS2", "Qb"],
+                    help="for axis=unseen_protein/unseen_both: which protein to hold out")
     ap.add_argument("--hyp", default="", help="comma-separated hypothesis ids, e.g. H05,H09")
     ap.add_argument("--allow-proposed", action="store_true",
                     help="run hypotheses still at status 'proposed' (exploratory; normally a human "
@@ -319,7 +335,9 @@ def main() -> None:
             v2 = v
         overrides[k] = v2
     if args.data:
-        overrides["data.path"] = args.data
+        overrides["data.interactions"] = args.data
+    if args.holdout_protein:
+        overrides["split.holdout_protein"] = args.holdout_protein
 
     hyp_ids = [h.strip() for h in args.hyp.split(",") if h.strip()]
     patches = load_hypotheses(hyp_ids, allow_proposed=args.allow_proposed)
@@ -331,9 +349,13 @@ def main() -> None:
     print("\n--- leakage report (aptamer side) ---")
     for k, v in splitmod.leakage_report(df, base).items():
         print(f"  {k:32s} {v}")
-    ceiling = metmod.replicate_ceiling(df)
+    ceiling = metmod.replicate_ceiling(df, base)
     if ceiling is not None:
-        print(f"\n  *** replicate ceiling (pearson) = {ceiling} -- no model beats this ***")
+        print(f"\n  *** replicate ceiling: spearman {ceiling['rho']} "
+              f"95% CI [{ceiling['ci_lo']}, {ceiling['ci_hi']}] from {ceiling['n_groups']} groups.")
+        print(f"      a PERFECT model scores at most ~{ceiling['attenuated_bound']} against one "
+              f"noisy measurement; {ceiling['binder_call_disagreements']}/{ceiling['n_pairs']} "
+              "repeat pairs disagree on the binder call at 3.5 ***")
     if args.profile_only:
         return
 

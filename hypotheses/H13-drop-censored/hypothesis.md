@@ -1,18 +1,3 @@
----
-id: H13
-title: "Dropping the unresolved rows beats keeping them"
-status: proposed          # proposed | validated | rejected | tested
-tier: "A"
-cost: "seconds"
-patch:
-  data.drop_unresolved: true
-  data.winsorize: [-20, 50]
-requires:
-  - data.drop_unresolved
-  - data.winsorize
-falsified_if: >
-  dropping or winsorising loses to keeping every row as-is, which would vindicate modelling the tail (H27) over deleting it
----
 # H13 — Dropping the unresolved rows beats keeping them
 
 **Claim.** Two surgical deletions help more than they cost: **winsorising** at [−20, 50], which is the clip the dataset README itself uses to compute its replicate correlation, and **dropping rows whose `rscore` sits within one replicate sd of the 3.5 binder threshold**, where 20% of repeat measurements disagree with each other about the call.
@@ -39,3 +24,4 @@ Only `validated` and `tested` run by default; `--allow-proposed` forces an explo
 
 - [for-biologist.md](for-biologist.md) — what this asks about the molecules
 - [for-engineer.md](for-engineer.md) — what changes in the pipeline
+

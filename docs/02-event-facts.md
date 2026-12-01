@@ -1,3 +1,7 @@
+> **⚠️ SUPERSEDED 2026-12-01.** Written before the problem statement was released, from the
+> teaser page. The label is `rscore` and is **positive** with binding, not `brightness` inverse to
+> it. The authority is `sources/data_set/README.md`. Read this doc for strategy, not for facts.
+
 # 02 — Confirmed event facts (InterfaceHack, A51)
 
 Status: **CONFIRMED** unless marked otherwise. Everything here comes from organizer-authored

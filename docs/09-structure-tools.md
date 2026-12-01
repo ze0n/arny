@@ -1,3 +1,7 @@
+> **⚠️ SUPERSEDED 2026-12-01.** Written before the problem statement was released, from the
+> teaser page. The label is `rscore` and is **positive** with binding, not `brightness` inverse to
+> it. The authority is `sources/data_set/README.md`. Read this doc for strategy, not for facts.
+
 # 09 — RoseTTAFold2NA and friends: use them, or not?
 
 Q7. Short answer: **do not use RoseTTAFold2NA. Do not pay for an API. If you do any structure work at

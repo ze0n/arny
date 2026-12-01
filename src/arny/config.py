@@ -12,44 +12,65 @@ from typing import Any
 
 BASE: dict[str, Any] = {
     "data": {
-        "path": "data/raw/synthetic_pairs.csv",
-        "aptamer_col": "aptamer_seq",
-        "protein_col": "protein_seq",
-        "aptamer_id_col": "aptamer_id",
-        "protein_id_col": "protein_id",
-        "y_col": "brightness",
-        "drop_prefix": "true_",          # ground-truth columns must never reach a model
-        "dedupe": True,
-        "drop_censored": False,          # keep them; censoring is modelled, not deleted
-        "y_transform": "none",           # none | rank | logit
-        "shuffle_labels": False,         # NEGATIVE CONTROL: must score ~0. Run it after every
-                                         # change to the split or feature code, or you will not
-                                         # notice the day you leak the label into a feature.
+        # Katz et al. 2021 as redistributed by A51. sources/data_set/README.md is the truth;
+        # anything in docs/ predating 2026-12-01 was written from the teaser page and is a guess.
+        "interactions": "sources/data_set/interactions.csv",
+        "rbps": "sources/data_set/RBPs.csv",
+        "aptamer_col": "aptamer_rna",
+        "protein_col": "aa_seq",          # joined in from RBPs.csv
+        "aptamer_id_col": "aptamer_id",   # 9,851 ids for 9,850 sequences -- key on the ID
+        "protein_id_col": "rbp",          # PP7 | MS2 | Qb. THREE. See the warning in profile().
+        "y_col": "rscore",
+        # rscore is unbounded below (-249 to +43, median -0.86): a very negative value means the
+        # reporter went UP with induction, which is not "weak binding", it is a different event.
+        # The dataset README itself clips to [-20, 50] before quoting the replicate agreement,
+        # and clipping lifts the within-group sd from 4.38 to 3.41, matching their 3.36.
+        "y_clip": [-20.0, 50.0],
+        "replicates": "aggregate",        # aggregate (median) | first | keep
+        "y_transform": "none",            # none | rank | logit
+        "shuffle_labels": False,          # NEGATIVE CONTROL: must score ~0.
+        # Columns that must never reach a model. `ddg` was already removed upstream because it
+        # was an affine function of the label; these are the ones still in the file.
+        "drop_cols": ["rscore", "replicate_group", "variant_id", "prefix", "position"],
     },
     "features": {
         "rna_kmer": True,
         "rna_kmer_k": [3, 4],
         "rna_physchem": True,
-        "rna_structure": False,          # ViennaRNA; the M2 ablation switches this on
-        "protein_physchem": True,
+        "rna_structure": False,           # recompute folds with ViennaRNA (the file ships them)
+        "given_structure": True,          # use the SHIPPED structure/mfe/site_length columns
+        "hairpin_anatomy": True,          # stem/bulge/loop parse -- see arny/anatomy.py
+        "edit_distances": True,           # edit_dist_pp7/ms2/qb, shipped
+        "design_class": False,            # STRONG feature and STRONG leak. See note below.
+        # NOT a batch covariate, despite looking like one: `suffix` is a READING-FRAME PAD.
+        # len(prefix) + site_length + len(suffix) is divisible by 3 in 25062 of 25063 rows, so
+        # the mCherry ORF stays in frame. It is a deterministic function of site_length % 3 and
+        # carries no independent information. Left on only so the redundancy is ablatable.
+        "suffix": False,
+        "protein_onehot": True,           # with 3 proteins this is the honest encoding
+        "protein_physchem": False,        # 3 distinct rows: it memorises, it does not generalise
         "protein_kmer": False,
         "protein_kmer_k": [2],
-        "plate_features": False,         # plate/well: a known artifact. Off by default, ablate on.
-        "rna_embedding": None,           # e.g. "multimolecule/rnafm"
-        "protein_embedding": None,       # e.g. "facebook/esm2_t12_35M_UR50D"
+        "rna_embedding": None,            # e.g. "multimolecule/rnafm"
+        "protein_embedding": None,
     },
     "model": {
-        "name": "gbdt",                  # gbdt | ridge | mean
+        "name": "gbdt",                   # gbdt | ridge | mean
         "iterations": 600,
         "depth": 6,
         "lr": 0.05,
     },
-    "loss": {"name": "l2"},              # l2 | ranking | censored
+    "loss": {"name": "l2"},
     "split": {
-        "axis": "random",                # random | unseen_aptamer | unseen_protein | unseen_both
+        # "Split by aptamer_id, by sequence cluster, by design_class, or by distance from the
+        # wild type, and say which." -- sources/data_set/README.md
+        "axis": "random",
         "test_frac": 0.2,
-        "aptamer_cluster_dist": 8,       # Hamming, for SELEX-like near-duplicates
-        "protein_cluster_sim": 0.9,      # 3-mer cosine
+        "holdout_protein": "PP7",         # for axis=unseen_protein. PP7 is the hard direction:
+                                          # MS2 and Qb are homologous, PP7 is from another phage.
+        "wt_shell_min": 8,                # for axis=unseen_wt_shell: test = dist >= this
+        "aptamer_cluster_sim": 0.9,       # 3-mer cosine; lengths vary 14-27 so Hamming cannot
+        "aptamer_cluster_dist": 8,        # used only when all lengths are equal
         "val_frac": 0.0,
     },
     "eval": {"metrics": ["spearman", "pearson", "rmse"], "bootstrap": 1000},

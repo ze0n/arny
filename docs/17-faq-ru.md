@@ -1,3 +1,7 @@
+> **⚠️ SUPERSEDED 2026-12-01.** Written before the problem statement was released, from the
+> teaser page. The label is `rscore` and is **positive** with binding, not `brightness` inverse to
+> it. The authority is `sources/data_set/README.md`. Read this doc for strategy, not for facts.
+
 # 17 — FAQ: биология, ML, и работа с Claude
 
 Ответы на конкретные вопросы. Два из них (§1.5 и §1.10) вскрыли вещи, которые надо добавить в план —
