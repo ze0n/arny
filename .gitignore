@@ -55,3 +55,10 @@ runs/*
 
 # downloaded papers (open access, not committed)
 papers/*.pdf
+
+# tool droppings
+catboost_info/
+mlruns/
+
+# cloned third-party repos (predownload.py --tier 2); re-clonable, 86 MB
+vendor/

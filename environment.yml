@@ -27,8 +27,13 @@ dependencies:
   - biopython
   - mmseqs2            # clustering for leakage-controlled splits on unequal-length sequences
   - pip:
-      # torch: install the CUDA build explicitly, see below
-      - torch --index-url https://download.pytorch.org/whl/cu121
+      # torch: VERIFIED 2026-11-29 on the Ubuntu test box (GTX 1080, Pascal/sm_61, driver 580).
+      # The default PyPI wheel (2.14.1+cu130) installs fine, reports torch.cuda.is_available()==True,
+      # and then fails EVERY kernel with "no kernel image is available" -- cu130 dropped sm_61.
+      # cu126 still ships sm_61. This is why scripts/smoke_test.py must run a real matmul.
+      # ON AWS (L4 / A10G / L40S = sm_89/86/89) drop the two lines below and use the default wheel.
+      - --extra-index-url https://download.pytorch.org/whl/cu126
+      - torch==2.14.1+cu126
       - catboost
       - transformers
       - huggingface_hub
@@ -38,6 +43,9 @@ dependencies:
       - plotly
       - rapidfuzz       # edit distance, if sequences are not all the same length
       - tqdm
+      - pyyaml          # hypothesis frontmatter
+      - mlflow          # experiment tracking for the hypothesis harness (local file store)
+      - pyarrow         # parquet for cached features/embeddings and prediction dumps
 # Optional, large, install separately only if you intend structure work (see docs/04-resources.md):
 #   pip install boltz          # protein-RNA co-folding, MIT, folds RNA from sequence alone
 #   pip install esm            # ESMFold2 / ESMFold2-Fast, MIT, ~28 GB of weights
