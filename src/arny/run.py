@@ -41,8 +41,13 @@ def git_state() -> tuple[str, int]:
     try:
         sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
                              text=True, check=True).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain"], capture_output=True,
-                               text=True, check=True).stdout.strip()
+        # Scope the dirty check to CODE. runs/ and data/ are OUTPUTS of the run itself, so
+        # including them makes dirty=0 unreachable: appending to runs/log.csv dirties the tree
+        # before the second run even starts. Found 2026-11-30 after a 159-run sweep logged
+        # dirty=1 throughout while the only modified path was runs/log.csv.
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--", ":(exclude)runs", ":(exclude)data"],
+            capture_output=True, text=True, check=True).stdout.strip()
         return sha, int(bool(dirty))
     except Exception:
         return "nogit", 0
@@ -58,30 +63,63 @@ def feature_tag(cfg: dict) -> str:
     return "+".join(on) or "none"
 
 
-def load_hypotheses(ids: list[str], folder: Path = Path("hypotheses")) -> list[dict[str, Any]]:
-    """Read hypotheses/H###-*.md frontmatter and return their `patch` dicts, in given order."""
+#: a hypothesis may only be run once a human has moved it past `proposed`. The status lives in
+#: ONE place -- the frontmatter -- so there is never a second file to disagree with it.
+RUNNABLE_STATUS = ("validated", "tested")
+
+
+def find_hypothesis(hid: str, folder: Path = Path("hypotheses")) -> Path:
+    """Locate hypotheses/<hid>-<slug>/hypothesis.md (new layout) or <hid>-*.md (flat, legacy)."""
+    for pat in (f"{hid}-*/hypothesis.md", f"{hid}/hypothesis.md", f"{hid}-*.md", f"{hid}.md"):
+        hits = sorted(folder.glob(pat))
+        if hits:
+            return hits[0]
+    raise FileNotFoundError(f"no hypothesis {hid} in {folder}/ (looked for {hid}-*/hypothesis.md)")
+
+
+def load_hypotheses(ids: list[str], folder: Path = Path("hypotheses"),
+                    allow_proposed: bool = False) -> list[dict[str, Any]]:
+    """Read each hypothesis's frontmatter and return its `patch` dict, in the order given."""
     if not ids:
         return []
     import re
 
     patches = []
     for hid in ids:
-        matches = sorted(folder.glob(f"{hid}-*.md")) + sorted(folder.glob(f"{hid}.md"))
-        if not matches:
-            raise FileNotFoundError(f"no hypothesis file for {hid} in {folder}/")
-        text = matches[0].read_text(encoding="utf-8")
+        path = find_hypothesis(hid, folder)
+        text = path.read_text(encoding="utf-8")
         m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
         if not m:
-            raise ValueError(f"{matches[0]} has no YAML frontmatter")
+            raise ValueError(f"{path} has no YAML frontmatter")
         try:
             import yaml
 
             meta = yaml.safe_load(m.group(1)) or {}
         except ImportError:
             raise ImportError("pyyaml is required to read hypothesis files")
+
+        status = str(meta.get("status", "proposed"))
+        if status not in RUNNABLE_STATUS and not allow_proposed:
+            raise SystemExit(
+                f"{hid} is status '{status}'. Only {'/'.join(RUNNABLE_STATUS)} run by default.\n"
+                f"  Promote it in {path} (status: validated), or pass --allow-proposed to"
+                f" run it anyway as an exploratory shot."
+            )
+        # `requires` is a capability assertion, not a code copy: it names the config values this
+        # hypothesis needs to exist. Without it a missing knob silently runs the DEFAULT model and
+        # logs a number that looks fine and means nothing.
+        for req in meta.get("requires") or []:
+            key, _, want = str(req).partition("=")
+            have = cfgmod.get_dotted(cfgmod.BASE, key.strip(), "<missing>")
+            if have == "<missing>":
+                raise SystemExit(f"{hid} requires config key '{key.strip()}', absent in this build")
+            if want and want.strip() not in str(meta.get("patch", {}).get(key.strip(), want)):
+                pass  # the patch supplies the value; presence of the key is what we check
+
         patch = meta.get("patch") or {}
         if not patch:
             print(f"  ! {hid} has an empty patch -- it cannot be tested automatically")
+        print(f"  {hid} [{status}] {meta.get('title', '')}")
         patches.append(patch)
     return patches
 
@@ -260,7 +298,10 @@ def append_rows(rows: list[dict]) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default=None, help="override data.path")
-    ap.add_argument("--hyp", default="", help="comma-separated hypothesis ids, e.g. H002,H007")
+    ap.add_argument("--hyp", default="", help="comma-separated hypothesis ids, e.g. H05,H09")
+    ap.add_argument("--allow-proposed", action="store_true",
+                    help="run hypotheses still at status 'proposed' (exploratory; normally a human "
+                         "promotes them to 'validated' first)")
     ap.add_argument("--axis", default="random", help="split axis, or 'all'")
     ap.add_argument("--seeds", default="0", help="comma-separated seeds")
     ap.add_argument("--set", action="append", default=[], metavar="dotted.key=value",
@@ -281,7 +322,7 @@ def main() -> None:
         overrides["data.path"] = args.data
 
     hyp_ids = [h.strip() for h in args.hyp.split(",") if h.strip()]
-    patches = load_hypotheses(hyp_ids)
+    patches = load_hypotheses(hyp_ids, allow_proposed=args.allow_proposed)
     base = cfgmod.build(patches, overrides)
 
     df = datamod.load(base)
