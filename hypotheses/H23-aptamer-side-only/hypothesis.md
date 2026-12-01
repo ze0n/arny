@@ -1,33 +1,35 @@
 ---
 id: H23
-title: "The aptamer side alone explains most of the signal"
-status: proposed          # proposed | validated | rejected | tested
+title: "The site alone explains most of the signal"
+status: validated          # proposed | validated | rejected | tested
 tier: "A"
 cost: "seconds"
 patch:
   features.protein_physchem: false
   features.protein_kmer: false
-  features.rna_kmer: true
-  features.rna_physchem: true
+  features.rbp_onehot: false
 requires:
-  - features.protein_physchem
-  - features.rna_kmer
+  - features.rbp_onehot
 falsified_if: >
-  rho < 0.3 on random -- the aptamer alone explains little, so the signal is protein-driven or pair-specific
+  rho drops by more than half when protein identity is withheld -- the interaction is strongly protein-specific and a site-only model is not a serious baseline
 ---
-# H23 — The aptamer side alone explains most of the signal
+# H23 — The site alone explains most of the signal
 
-**Claim.** A model that sees ONLY the aptamer, with every protein feature switched off, already reaches most of the baseline's correlation.
+**Claim.** A model that never learns which protein it is predicting for — site features only, `rbp` withheld — captures a large share of the achievable correlation, because a well-formed accessible hairpin is somewhat good for all three. The gap between this and the full model is the specificity budget.
 
-**Why it might be false.** A given aptamer should behave differently against different proteins; if it does not, the library may contain generally-sticky sequences rather than specific binders.
+**Why it might be false.** Cross-protein rank correlation among the 6,003 fully crossed sites is only 0.22–0.28, so the shared component is modest and a site-only model may fall well short.
 
-**What we measure.** rho per axis with all protein features off. The mirror of H03; read both against H01.
+**What we measure.** Site-only versus full, all axes, plus per-protein ρ. This is the **baseline for H29's leave-one-protein-out**: a site-only model needs no protein representation at all and so transfers to a held-out protein for free. Anything claiming protein transfer must beat it.
 
-**Falsified if:** rho < 0.3 on random -- the aptamer alone explains little, so the signal is protein-driven or pair-specific
+**Falsified if:** rho drops by more than half when protein identity is withheld -- the interaction is strongly protein-specific and a site-only model is not a serious baseline
+
+## Revised on the reveal
+
+> Rewritten **2026-12-01**, when the problem statement and dataset landed. Promoted from `proposed` to `validated` and reframed as a load-bearing baseline rather than a variance-decomposition curiosity. With three proteins it is the honest null for every unseen-protein claim we might make, and the quantity it isolates — generic site quality — is exactly the `q(site)` term **H30** fits explicitly. Patch extended to withhold the `rbp` one-hot, which the original (written for a dataset with many protein sequences) did not have to think about.
 
 ## Status
 
-`proposed` — see [results.md](results.md). Statuses: `proposed` (written down, not yet
+`validated` — see [results.md](results.md). Statuses: `proposed` (written down, not yet
 chosen) → `validated` (selected to run) → `tested` (run, results recorded), or `rejected`
 (not realistic, or not worth the hours).
 

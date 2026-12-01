@@ -1,6 +1,6 @@
 # H03 — results
 
-**Resolution: `proposed`** — nothing run yet.
+**Resolution: `rejected`** — retired 2026-12-01 on the dataset reveal, not on a measurement. See [hypothesis.md](hypothesis.md) for why.
 
 Generated from `runs/log.csv`, never typed by hand:
 
@@ -16,4 +16,4 @@ python -m arny.report --matrix
 | unseen_protein | — | — | — | — |
 | unseen_both | — | — | — | — |
 
-**Verdict:** _(pending)_
+**Verdict:** retired. Any numbers below are from synthetic data and are void.

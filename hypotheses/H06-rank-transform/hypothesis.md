@@ -1,29 +1,33 @@
 ---
 id: H06
-title: "Rank-transforming brightness beats raw values"
-status: proposed          # proposed | validated | rejected | tested
+title: "Rank-transforming rscore beats raw values"
+status: validated          # proposed | validated | rejected | tested
 tier: "A"
 cost: "seconds"
 patch:
-  data.y_transform: "rank"
+  data.y_transform: rank
 requires:
   - data.y_transform
 falsified_if: >
-  no gain on any axis, and RMSE degrades
+  rank and raw targets score within the seed noise on every axis, i.e. the heavy negative tail does not actually distort the L2 fit
 ---
-# H06 — Rank-transforming brightness beats raw values
+# H06 — Rank-transforming rscore beats raw values
 
-**Claim.** Because brightness saturates at both ends, modelling the rank rather than the value fits better.
+**Claim.** `rscore` is an unbounded log-likelihood ratio with a median of −0.86 and a minimum of −249. Under L2, the 13.5% of rows below −20 dominate the gradient. Fitting ranks — or any robust monotone transform — beats fitting raw values on rank metrics, and by a wide margin.
 
-**Why it might be false.** Ranking throws away the magnitude information that the circuit model in H12 exploits.
+**Why it might be false.** If the extreme negative rows are themselves informative and structured (H27 argues they are), ranking them away may lose a real signal that a two-part model would have captured properly.
 
-**What we measure.** Spearman with y rank-transformed before fitting. Spearman is rank-based, so gains here mean the loss was fighting the saturation.
+**What we measure.** Raw, rank, and signed-log targets on identical folds, scored by Spearman. Report RMSE too, and expect it to get worse — that is the trade, not a bug.
 
-**Falsified if:** no gain on any axis, and RMSE degrades
+**Falsified if:** rank and raw targets score within the seed noise on every axis, i.e. the heavy negative tail does not actually distort the L2 fit
+
+## Revised on the reveal
+
+> Rewritten **2026-12-01**, when the problem statement and dataset landed. Upgraded from `proposed` to `validated`, and from a hunch to near-certainty. Prep assumed a **bounded** brightness readout saturating at both ends; the real label is unbounded below and spans −249 to +42.7 around a median of −0.86. One row at −249 carries the L2 weight of roughly 80,000 median rows. This should be run against H01 in the first hour, and it composes with H28 as `rank_per_protein`.
 
 ## Status
 
-`proposed` — see [results.md](results.md). Statuses: `proposed` (written down, not yet
+`validated` — see [results.md](results.md). Statuses: `proposed` (written down, not yet
 chosen) → `validated` (selected to run) → `tested` (run, results recorded), or `rejected`
 (not realistic, or not worth the hours).
 

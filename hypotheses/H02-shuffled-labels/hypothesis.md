@@ -1,7 +1,7 @@
 ---
 id: H02
 title: "Negative control: shuffled labels must score zero"
-status: tested          # proposed | validated | rejected | tested
+status: validated          # proposed | validated | rejected | tested
 tier: "A"
 cost: "seconds"
 patch:
@@ -20,6 +20,10 @@ falsified_if: >
 **What we measure.** Spearman on all four axes with labels permuted. Expect |rho| <= 0.05.
 
 **Falsified if:** |rho| > 0.1 on any axis -- then a feature is leaking the label and every other result is void
+
+## Revised on the reveal
+
+> **2026-12-01.** Status reset from `tested` to `validated`: the recorded run was on `data/raw/synthetic_pairs.csv`, which was generated to be k-mer-additive. Must be re-measured on the real `interactions.csv` before any number from it is shown to anyone. H01 is also no longer the only baseline — **H26** (length + suffix + mfe) is the floor that matters, and every gain should be quoted against both.
 
 ## Status
 

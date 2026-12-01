@@ -1,7 +1,7 @@
 ---
 id: H20
 title: "Electrostatics on a predicted protein structure"
-status: proposed          # proposed | validated | rejected | tested
+status: rejected          # proposed | validated | rejected | tested
 tier: "B"
 cost: "~min/protein + build"
 patch:
@@ -9,7 +9,8 @@ patch:
 requires:
   - features.protein_electrostatics
 falsified_if: >
-  surface electrostatics add nothing over bulk charge, i.e. net charge was already enough
+  n/a -- retired on 2026-12-01: the delivered dataset has three proteins,
+  which makes this hypothesis degenerate. See "Why this was retired".
 ---
 # H20 — Electrostatics on a predicted protein structure
 
@@ -21,9 +22,17 @@ falsified_if: >
 
 **Falsified if:** surface electrostatics add nothing over bulk charge, i.e. net charge was already enough
 
+## Why this was retired
+
+> Retired **2026-12-01**, when the problem statement and dataset were released.
+
+Surface electrostatics of three proteins is three numbers, collinear with the `rbp` one-hot. There is nothing to fit and nothing to validate.
+
+The electrostatic reasoning itself was not wrong, it was pointed at the wrong side of the interaction. On a library of 9,850 RNA variants against three fixed proteins, the varying quantity is the **RNA's** presented shape and accessibility, which is **H24** (anatomy) and **H35** (RibonanzaNet reactivity as a measured accessibility proxy).
+
 ## Status
 
-`proposed` — see [results.md](results.md). Statuses: `proposed` (written down, not yet
+`rejected` — see [results.md](results.md). Statuses: `proposed` (written down, not yet
 chosen) → `validated` (selected to run) → `tested` (run, results recorded), or `rejected`
 (not realistic, or not worth the hours).
 

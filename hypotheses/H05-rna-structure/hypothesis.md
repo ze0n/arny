@@ -1,6 +1,6 @@
 ---
 id: H05
-title: "Secondary structure gates binding"
+title: "Thermodynamics beyond the supplied MFE"
 status: proposed          # proposed | validated | rejected | tested
 tier: "A"
 cost: "minutes (CPU)"
@@ -9,17 +9,21 @@ patch:
 requires:
   - features.rna_structure
 falsified_if: >
-  the paired-bootstrap CI for the gain contains 0 on every axis
+  ensemble features add nothing over the supplied `mfe` and `structure` columns on any axis -- the one number we were given was all the thermodynamics this library contains
 ---
-# H05 — Secondary structure gates binding
+# H05 — Thermodynamics beyond the supplied MFE
 
-**Claim.** Adding ViennaRNA thermodynamics (MFE, ensemble free energy, per-base unpaired probability) improves prediction.
+**Claim.** ViennaRNA quantities that the dataset does *not* supply — ensemble free energy, ensemble diversity, per-position unpaired probability, windowed accessibility of the loop — improve prediction over the single `mfe` value and the single MFE dot-bracket that are already in the file.
 
-**Why it might be false.** If the motif is accessible in nearly every aptamer, structure adds nothing and only costs compute.
+**Why it might be false.** `mfe` alone already reaches ρ = −0.31 against `rscore` for PP7, and only 388 distinct MFE structures exist across 9,850 sites. The ensemble around such a short, strongly designed hairpin may be nearly degenerate, in which case ensemble diversity is a constant.
 
-**What we measure.** H01 vs H01+structure, paired bootstrap on shared test rows, all four axes.
+**What we measure.** H26 (trivial, which already holds `mfe`) versus H26 + ensemble features, paired bootstrap, all axes. **Not** against a baseline that lacks `mfe` — that comparison would credit ViennaRNA with information the organisers handed us.
 
-**Falsified if:** the paired-bootstrap CI for the gain contains 0 on every axis
+**Falsified if:** ensemble features add nothing over the supplied `mfe` and `structure` columns on any axis -- the one number we were given was all the thermodynamics this library contains
+
+## Revised on the reveal
+
+> Rewritten **2026-12-01**, when the problem statement and dataset landed. The original claim was "adding ViennaRNA features improves prediction". That is no longer a hypothesis: `structure` (dot-bracket) and `mfe` ship **in `interactions.csv`**, and `mfe` is the single strongest column in the file. What is left to test is the *ensemble* — the part ViennaRNA computes and the dataset does not include. The sequences are also 14–27 nt rather than the ~80 nt assumed in prep, so folding is milliseconds and the whole feature set caches over 9,850 unique sequences.
 
 ## Status
 
