@@ -1,3 +1,7 @@
+> **⚠️ SUPERSEDED 2026-12-01.** Written before the problem statement was released, from the
+> teaser page. The label is `rscore` and is **positive** with binding, not `brightness` inverse to
+> it. The authority is `sources/data_set/README.md`. Read this doc for strategy, not for facts.
+
 # 12 — Для биолога: что за хакатон, что за задача, и где ты незаменима
 
 Коротко: это двухдневный ML-хакатон по РНК-белковому связыванию в Париже 1–2 декабря.

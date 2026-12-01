@@ -1,7 +1,7 @@
 ---
 id: H20
 title: "Electrostatics on a predicted protein structure"
-status: proposed          # proposed | validated | rejected | tested
+status: not_applicable
 tier: "B"
 cost: "~min/protein + build"
 patch:
@@ -11,6 +11,8 @@ requires:
 falsified_if: >
   surface electrostatics add nothing over bulk charge, i.e. net charge was already enough
 ---
+
+> **2026-12-01, real data.** Three proteins. Any protein-side descriptor is a 3-level categorical a GBDT memorises; it cannot be shown to generalise. See the leave-one-protein-out ablation: dropping the protein one-hot entirely changes ->MS2 transfer by 0.0009.
 # H20 — Electrostatics on a predicted protein structure
 
 **Claim.** Poisson-Boltzmann surface potential on a predicted monomer structure beats aggregate charge, because RNA binding is electrostatically driven.

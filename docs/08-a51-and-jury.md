@@ -1,3 +1,7 @@
+> **⚠️ SUPERSEDED 2026-12-01.** Written before the problem statement was released, from the
+> teaser page. The label is `rscore` and is **positive** with binding, not `brightness` inverse to
+> it. The authority is `sources/data_set/README.md`. Read this doc for strategy, not for facts.
+
 # 08 — A51's motivation, and who is judging you
 
 Q5. Two parts: what A51 wants out of this (which shapes the task), and what the five named judges

@@ -11,6 +11,8 @@ requires:
 falsified_if: >
   n/a -- rejected on cost before testing
 ---
+
+> **2026-12-01, real data.** Already rejected. Note additionally that `features.structure_contacts` never existed and the dataset ships a dot-bracket structure per row, parsed by arny/anatomy.py.
 # H22 — Co-folded structure contacts as features
 
 **Claim.** Co-folding each protein-RNA pair with Boltz and extracting interface contacts, ipTM and buried surface would give physically grounded features.

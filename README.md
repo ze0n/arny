@@ -2,9 +2,16 @@
 
 **Event:** InterfaceHack, A51, 1–2 December 2026, Agoranov, Paris. Part of BioWeek.
 Supported by Claude and AWS Startups.
-**Task:** learn patterns of **RNA–protein binding**. Problem statement and judging criteria are
-revealed on the day.
-**Team:** you (AI/SWE/DS) + a protein engineer. Teams are 2–5 — there is room for an RNA specialist.
+**Task (confirmed 2026-12-01, from `sources/`):** predict **`rscore`** for RNA hairpin x coat
+protein pairs. `rscore` is a dose-response summary from a live *E. coli* reporter screen
+(Katz et al., *Nat Commun* 12:1576, 2021, CC BY 4.0). **High `rscore` = strong repression =
+strong binding.** 25,063 pairs, 9,850 hairpins of 14-27 nt, **three** proteins (PP7, MS2, Qb).
+**Team:** you (AI/SWE/DS) + a protein engineer.
+
+> ⚠️ **Everything in `docs/` predates the real problem statement** and was written from the
+> teaser page. It says the label is *brightness*, **inverse** to binding. That is wrong: the
+> sign is flipped and the assay is a dose-response series, not a single readout. The authority
+> is **`sources/data_set/README.md`**. Where the two disagree, `sources/` wins.
 
 ## Read in this order
 
@@ -26,30 +33,37 @@ revealed on the day.
 
 ## The five things that matter most
 
-1. **The task is confirmed: aptamer × protein pairs → brightness of an autorepressor circuit.**
-   Brightness is **inverse** to binding (tight pair → dim cell) and it is a *functional circuit
-   readout, not an affinity* — saturating at both ends, confounded by aptamer folding and protein
-   expression. Both sides vary, so it's a two-tower interaction model. → `docs/03-strategy.md` §1
+1. **The generalisation ladder is the headline.** Same config, same 426 features, GBDT:
 
-2. **"No splits are provided — choosing them is part of the problem", and "generalization" is a
-   judging criterion.** Build three axes — unseen pair / unseen aptamer / **unseen protein** — and make
-   the gap between them your headline. On synthetic data the leakage gap is **+0.37 Spearman**; the rig
-   is in `scripts/`. → `docs/03-strategy.md` §1.2
+   | axis | spearman | gap vs random |
+   |---|---|---|
+   | random (flattering by construction) | 0.436 | — |
+   | unseen aptamer cluster | 0.408 | 0.028 |
+   | unseen protein → PP7 / Qb / MS2 | 0.386 / 0.364 / **0.327** | 0.050 / 0.072 / 0.109 |
+   | unseen wild-type shell (≥8 mutations) | 0.321 | 0.115 |
+   | unseen design class | **0.268** | **0.167** |
 
-3. **One judge wrote the canonical papers on ML for aptamer selection.** Andrea Di Gioacchino
-   co-authored the RBM-on-SELEX-aptamers paper (PLOS Comp Bio) and RBM RNA-switch design (Nature
-   Comms 2025). He will read your validation protocol first, and interpretable/generative models are
-   his language. Read both papers. → `docs/08-a51-and-jury.md`
+   Noise ceiling ρ = 0.787, 95% CI [0.455, 0.865] from only 55 replicate groups. Negative
+   control +0.015. Published models reach ~0.5 on a random split.
 
-4. **ProRB has no public weights** — the Zenodo release is a 55.9 kB zip of code. Drop it from the
-   critical path; keep the cross-attention idea. Usable stack: RNA-FM + ESM-2 + ViennaRNA.
-   → `docs/04-resources.md` §0
+2. **Three proteins, not a protein population.** "Unseen protein" is leave-one-out over three
+   named transfers with no error bar across proteins. Any protein-side featurisation is a
+   3-level categorical: removing the protein one-hot entirely moves the →MS2 transfer by
+   **0.0009**. The surprise is that **MS2 is the hardest target, not PP7**, which runs against
+   the homology argument (MS2 and Qb are homologous; PP7 is from another phage).
 
-5. **Anthropic's result came from orchestration, not a better model** — a 16,000-word protocol prompt,
-   two-thirds of it about pacing, delegation and verification; tools built from source at runtime; a
-   z-score ensemble of co-folding predictors as the filter. That filter **degraded badly on their one
-   RNA target**. Copy the architecture, replace the filter with a model trained on A51's assay.
-   → `docs/05-llm-playbook.md`
+3. **Secondary structure is not "outside information".** The dataset ships `structure` and
+   `mfe` per row, and Katz reached ~0.5 using nothing external *except* predicted structure.
+   So folding features are the baseline. The contribution has to come from elsewhere.
+
+4. **`design_class` is the strongest leak in the file.** 48 classes of near-identical variants.
+   A random split spreads a class across train and test; holding classes out costs 0.167
+   Spearman. That gap *is* the result.
+
+5. **The label is unbounded below and 13.5% of rows are clipped.** `rscore` runs −249 to +43,
+   median −0.86. A very negative value means the reporter went *up* with induction — a
+   different event, not "weak binding". `data.y_clip = [-20, 50]` follows the dataset README,
+   which uses the same clip before quoting its replicate agreement.
 
 ## Layout
 

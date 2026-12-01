@@ -1,7 +1,7 @@
 ---
 id: H09
 title: "Plate position predicts brightness (a gain here is bad news)"
-status: tested          # proposed | validated | rejected | tested
+status: not_applicable
 tier: "A"
 cost: "seconds"
 patch:
@@ -11,6 +11,8 @@ requires:
 falsified_if: >
   NO gain -- which is the GOOD outcome: it means the assay has no positional batch effect
 ---
+
+> **2026-12-01, real data.** No plate/well columns exist. The assay is FACS sorting into eight mCherry bins at six inducer concentrations, not a plate layout, so there is no plate artifact to ablate. The analogous batch covariate is `suffix` (T / none / CT), which is in the base config.
 # H09 — Plate position predicts brightness (a gain here is bad news)
 
 **Claim.** Adding plate and well coordinates improves prediction, which would mean a batch artifact is confounding the measurement.
