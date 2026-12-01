@@ -10,6 +10,7 @@ revealed on the day.
 
 | Doc | What it's for |
 |---|---|
+| [`docs/18-questions-to-orgs.md`](docs/18-questions-to-orgs.md) | **Questions to ask the organizers on the day**, tiered, each with the decision it unblocks and our default if unanswered. |
 | [`docs/02-event-facts.md`](docs/02-event-facts.md) | Only what the organizers have actually said, incl. the confirmed dataset. **Start here.** |
 | [`docs/03-strategy.md`](docs/03-strategy.md) | The task, the model ladder, the design deliverable. The one doc to read twice. |
 | [`docs/08-a51-and-jury.md`](docs/08-a51-and-jury.md) | A51's motivation + **all five judges and what each rewards.** Highest value per word. |
