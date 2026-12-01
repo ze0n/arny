@@ -42,24 +42,83 @@ with `f` monotone-decreasing in affinity but **saturating at both ends**. Practi
   is "weak binding". Your biologist's main job is to help enumerate these and look for signatures.
 - **Don't call it Kd.** Not on a slide, not in a variable name.
 
-### 1.2 Splits are the graded problem, and there are three axes
+### 1.2 Splits are the graded problem — and the axis is RNA
 
-"Choosing them is part of the problem" plus "generalization" as a criterion is as direct a hint as
-organizers ever give. There are three distinct generalization questions, and they have very different
-difficulty:
+> **Revised 1 Dec, from the organizers directly.** Asked which generalisation axis the jury weighs:
+> they **do not think going outside the three proteins is achievable** on this data, and said the
+> **RNA side is where the chance is**. They also confirmed that **bringing in more public data is
+> allowed**. So the headline is the RNA ladder below. Unseen-protein drops to a time-boxed declared
+> negative (§1.2b). The old three-axis matrix is kept below it for context only.
 
-| Split | Question it answers | Expect |
+"Choosing them is part of the problem" plus "generalisation" as a criterion is as direct a hint as
+organizers ever give — and they have now told us which direction to point it.
+
+**The RNA ladder.** Six rungs, each a strictly harder question than the last, all grouped by
+`aptamer_id` so the 97% row-sharing leak is closed from rung 2 on. Run *every* model on *every*
+rung and plot the curve: the headline is not a number, it is **which methods survive the hard rungs
+when everything ties on the easy ones**.
+
+| # | Rung | Held out | Size (of 9,851 aptamers) | What it tests |
+|---|---|---|---|---|
+| 0 | random by row | nothing real | — | reference only: the inflation the organizers warn about |
+| 1 | unseen site | whole `aptamer_id` | any | the honest floor |
+| 2 | unseen cluster | single-linkage edit-distance clusters (≤ 3) | tunable | memorisation of near-duplicates |
+| 3 | unseen design class | whole classes of the 48 | e.g. `_changeBulge`, `_loopLong_*` | unseen *kind* of perturbation |
+| 4 | **unseen anatomy** | whole hairpin signatures (loop len \| stem segments \| bulge sizes) | **196 signatures; the rarest 173 = 1,951 aptamers (19.8%)** | **"RNA shapes unlike the ones provided" — criterion (ii), verbatim** |
+| 5 | outer shell | by distance from the nearest wild type | train ≤ 4 mut (1,773), test ≥ 8 mut (3,827) | extrapolation away from the WT — the design regime |
+
+Rung 4 is the one to headline. It is literally the judging criterion's wording, it is well powered,
+and it is biologically legible: the dataset README's own specificity table says MS2 **requires** a
+bulge, PP7 tolerates none, and loop length is read differently by each protein. Two sub-splits make
+that explicit and interpretable:
+
+- **hold out bulge class** — train on the 1-nt bulge (7,919 aptamers), test on no-bulge (1,473) and
+  2-nt (416). Directly probes the MS2-needs-a-bulge / PP7-tolerates-none asymmetry.
+- **hold out loop length** — train on loops 3, 4, 6 (8,678), test on 5, 7, 8, 9+ (1,124).
+
+These are where outside information *should* pay, and where a sequence-only baseline *should* fail —
+which is exactly the contrast that makes a result presentable.
+
+#### 1.2b The original three-axis framing — kept, demoted
+
+| Split | Question it answers | Status after 1 Dec |
 |---|---|---|
-| **unseen pair** | new combination of a known aptamer and known protein | easiest; highest score |
-| **unseen aptamer** | a new aptamer against a known protein | harder |
-| **unseen protein** | a known aptamer against a new protein | hardest, and the one that matters commercially |
-| *unseen both* | fully novel pair | hardest of all; report if data allows |
+| **unseen pair** | new combination of a known aptamer and known protein | subsumed by rung 1 |
+| **unseen aptamer** | a new aptamer against a known protein | now the RNA ladder, rungs 1–5 |
+| **unseen protein** | a known aptamer against a new protein | **demoted to a declared negative** |
+| *unseen both* | fully novel pair | report only if the ladder leaves time |
 
-**Report all of them, as a matrix, with the gap between them as your headline.** The 2026 literature
-says this gap is where everyone's reported performance quietly lives: both the RPI-Zero benchmark and
-the *J. Cheminformatics* mRNA–protein study find that near-perfect published numbers are driven
-largely by protein overlap between train and test. You can demonstrate that on A51's own data in hour
-three. The RPI-Zero release ships exactly this three-way split design — borrow its protocol and cite it.
+Unseen-protein is still worth ≤ 90 minutes, run as a **pre-registered negative**: declare the
+hypothesis and the split in a `hypotheses/` commit *before* touching the test protein, train on
+{MS2, PP7} → predict Qβ (the statement's own side quest), and report it against the attenuation
+ceiling of ≈ 0.87 with a CI. Note that MS2/Qβ homology makes that the *easy* direction, so also run
+→ PP7 as the hard one. With n = 3 proteins a protein embedding fits a per-protein intercept and
+generalises nothing; say so plainly. A well-supported negative counts fully, and the organizers have
+already predicted this one — confirming it is cheap and honest, but it does not earn slide 1.
+
+The 2026 literature says the leakage gap is where everyone's reported performance quietly lives:
+both the RPI-Zero benchmark and the *J. Cheminformatics* mRNA–protein study find that near-perfect
+published numbers are driven largely by protein overlap between train and test. You can demonstrate
+that on A51's own data in hour three. The RPI-Zero release ships a three-way split design — borrow
+its protocol and cite it.
+
+#### 1.2c Outside data is explicitly green-lit — rank it by cost
+
+The organizers confirmed on 1 Dec that bringing in more public data is allowed. Combined with the
+problem statement's own question — *"can we enhance function prediction given an assay, drawing on
+information from outside?"* — the deliverable is a **grid: ladder rungs × outside-information
+sources**, with the sequence-only baseline as row zero. Sources, cheapest first:
+
+| Source | Cost | Why it might work | Risk |
+|---|---|---|---|
+| ViennaRNA in-context refold (accessibility, ensemble diversity, per-base unpaired prob.) | minutes | the supplied `structure` is aptamer-only; the ribosome sees the whole 5′ leader | may just reproduce `mfe` |
+| **d2 spacer context** (same library, public; confirm with orgs first) | ~1 h | same sites, second readout → auxiliary head / multi-task; also the cleanest bridging testbed (r = 0.08) | deliberately dropped by orgs — confirm |
+| RNA-FM / RiNALMo embeddings | 1–3 h | outside information in the literal sense: pretrained on ncRNA corpora | 14–27 nt is far shorter than their training distribution |
+| Buenrostro 2014 (129,248 MS2 sequences, in vitro) | 2–4 h | pretrain → fine-tune; the statement's own bridging quest | MS2-only; r = 0.17 is the bar to clear |
+| Rfam / bpRNA structure corpora | 3–5 h | structure-aware pretraining for rung 4 (unseen anatomy) | time |
+| RBNS / eCLIP generic RBP data | high | the bold, high-originality swing | almost certainly negative — but a *declared* negative counts |
+
+Ordering principle: anything that cannot be on the grid by the end of day 1 does not go on the grid.
 
 Also: aptamer libraries usually derive from selection, so expect **near-duplicate sequences** and
 **unequal replicate counts**. Di Gioacchino's aptamer-RBM paper (one of the judges — see

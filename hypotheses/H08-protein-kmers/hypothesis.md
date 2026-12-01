@@ -1,7 +1,7 @@
 ---
 id: H08
 title: "Protein sequence adds over bulk physico-chemistry"
-status: proposed          # proposed | validated | rejected | tested
+status: rejected          # proposed | validated | rejected | tested
 tier: "A"
 cost: "seconds"
 patch:
@@ -9,7 +9,8 @@ patch:
 requires:
   - features.protein_kmer
 falsified_if: >
-  the CI for the gain contains 0, i.e. bulk charge/size already captures the protein side
+  n/a -- retired on 2026-12-01: the delivered dataset has three proteins,
+  which makes this hypothesis degenerate. See "Why this was retired".
 ---
 # H08 — Protein sequence adds over bulk physico-chemistry
 
@@ -21,9 +22,17 @@ falsified_if: >
 
 **Falsified if:** the CI for the gain contains 0, i.e. bulk charge/size already captures the protein side
 
+## Why this was retired
+
+> Retired **2026-12-01**, when the problem statement and dataset were released.
+
+Three protein sequences. A k-mer vector over three sequences is a three-row lookup table, perfectly collinear with a one-hot on `rbp`, and it cannot add information on any split that keeps all three proteins in training.
+
+Where a transferable protein representation *does* matter is leave-one-protein-out, and that is **H29**, where it appears as a named arm against the alternatives.
+
 ## Status
 
-`proposed` — see [results.md](results.md). Statuses: `proposed` (written down, not yet
+`rejected` — see [results.md](results.md). Statuses: `proposed` (written down, not yet
 chosen) → `validated` (selected to run) → `tested` (run, results recorded), or `rejected`
 (not realistic, or not worth the hours).
 

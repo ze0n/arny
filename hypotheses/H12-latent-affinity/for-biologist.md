@@ -1,15 +1,11 @@
 # H12 — for a biologist
 
-The circuit readout is not proportional to binding strength. It is a squashed, S-shaped
-function of it: below some affinity nothing changes because the repressor is already off,
-above it nothing changes because the circuit is fully repressed. Fitting a straight
-regression to that shape wastes effort at both ends.
+What we would like to know about a site is how tightly the protein grips it. What we measured is whether a cell dimmed when we induced that protein. Those differ, and the gap is not noise — it is other biology: whether the hairpin folded, whether the protein was expressed, whether the ribosome could reach the start codon regardless.
 
-This model writes the S-curve down explicitly and learns a hidden "affinity score" behind
-it, along with where the floor and ceiling of the assay actually sit. Two payoffs: censored
-measurements are handled by the model's *shape* rather than being deleted from the dataset,
-and the hidden score is a clean, monotonic scale you can rank designs on.
+So instead of predicting the measurement directly, this hypothesis predicts a hidden quantity — call it grip — and then models how grip turns into the number we observed. The payoff is a scale that means something biological, and per-protein parameters that make the assay's own limits visible as parameters rather than hidden in the residuals.
 
-**Never call that score a Kd.** It is a latent quantity on an arbitrary scale, not a
-measured dissociation constant, and claiming otherwise in front of biophysicist judges would
-be the kind of error that undoes an otherwise good presentation.
+**The shape of that mapping had to be rebuilt.** The plan written before the data arrived assumed a fluorescence readout with a floor and a ceiling: tight grip → dark cell → can't get darker; no grip → bright cell → can't get brighter. A curve saturating at both ends.
+
+`rscore` does not behave like that. At the top there is a genuine limit — once repression is complete, more grip cannot show up in the number. At the bottom there is no limit at all: the value runs to −249, and a strongly negative value does not mean *no grip*, it means the reporter got **brighter** as the protein was induced. That is not weak binding; it is a different event altogether, and **H27** handles it as one. Here the link saturates at the top only, and leaves the bottom to H27.
+
+There is also a fair objection to the whole framing: `rscore` is already a constructed, comparability-adjusted statistic, not a raw reading. Putting a biophysical link on top of it may be modelling the statistic's construction rather than any biology. Worth testing, worth saying.

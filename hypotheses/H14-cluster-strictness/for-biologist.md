@@ -1,15 +1,11 @@
 # H14 — for a biologist
 
-SELEX libraries are full of near-relatives: the same winning sequence with one or two
-mutations, recovered many times over. If you split such a library at random, close relatives
-land on both sides of the train/test line and the model gets credit for recognising
-something it has effectively already seen.
+The organisers were explicit: *"A random split over rows will flatter you."* 97% of rows share their RNA site with another row, because each site was measured against up to three proteins. Splitting by `aptamer_id` fixes that much.
 
-Grouping similar sequences before splitting removes that. This hypothesis asks how sensitive
-the result is to *how* similar counts as similar. At a Hamming radius of 4 only very close
-relatives are grouped; at 16, whole families are.
+It does not fix the deeper problem. This library was built by mutating three wild-type hairpins — break a stem pair, lengthen the loop, delete one base of the bulge, then combine. So neighbouring sequences in the file differ by one or two bases *on purpose*. Holding out one site while keeping its near-twin in training still measures interpolation, not generalisation.
 
-If the leakage gap grows as the radius grows, we have measured the similarity structure of
-the library directly — that curve is a far better slide than a single number, because it
-shows the gap is a real property of the data rather than an artifact of one arbitrary
-threshold.
+Holding out whole neighbourhoods asks the question a designer has: *given what you have seen, can you score a hairpin you have never seen anything like?*
+
+**The radius had to shrink by a factor of four.** The prep plan used clustering radii of 8 and 4 edits, sized for ~80-nucleotide aptamers selected from a random library. These sites are 14 to 27 nucleotides long, and the median variant is only **7 edits from its own wild type** — so a radius of 8 would collapse most of the library into a single cluster and the "split" would hold out almost everything or almost nothing. The meaningful ladder here is 1, 2, 3, 4.
+
+One check to run alongside: these clusters may simply be rediscovering `design_class`, since the families *are* mutation neighbourhoods. If the two agree, **H25** is the better-motivated split and we should keep one of them, not report both as independent evidence.

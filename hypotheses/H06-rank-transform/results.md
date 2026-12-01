@@ -1,6 +1,6 @@
 # H06 — results
 
-**Resolution: `proposed`** — nothing run yet.
+**Resolution: `validated`** — premise revised 2026-12-01 on the dataset reveal. Any numbers below are from synthetic data and are void; re-measure on `interactions.csv`.
 
 Generated from `runs/log.csv`, never typed by hand:
 

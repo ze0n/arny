@@ -1,6 +1,6 @@
 # H01 — results
 
-**Resolution: `tested`**
+**Resolution: `validated`** — the synthetic-data run below is void after the 2026-12-01 dataset reveal. Re-measure on `interactions.csv`.
 
 Run on **synthetic** data, 5 seeds, before the registry existed (`git_commit 0b576aa`, `dirty=1`).
 

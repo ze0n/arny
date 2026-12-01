@@ -1,6 +1,6 @@
 # H09 — results
 
-**Resolution: `tested`**
+**Resolution: `rejected`** — retired 2026-12-01 on the dataset reveal, not on a measurement. See [hypothesis.md](hypothesis.md) for why.
 
 Run on **synthetic** data, random split.
 
