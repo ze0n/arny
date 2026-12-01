@@ -15,6 +15,33 @@ from . import metrics as metmod
 
 LOG = Path("runs/log.csv")
 
+#: must match arny.splits.AXES, ordered easiest -> hardest
+AXIS_ORDER = ("random", "unseen_aptamer", "unseen_design", "unseen_wt_shell",
+              "unseen_protein", "unseen_both")
+
+
+def is_control(run_id: str, runs_dir: Path = Path("runs/configs")) -> bool:
+    """True if this run shuffled its labels. A control is not a result and must never be
+    averaged into one -- it is the lowest number in the file and it drags every mean it
+    touches toward zero while looking like an ordinary row."""
+    import json
+
+    f = runs_dir / f"{run_id}.json"
+    if not f.exists():
+        return False
+    try:
+        return bool(json.loads(f.read_text()).get("data", {}).get("shuffle_labels"))
+    except Exception:
+        return False
+
+
+def drop_controls(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split the log into (results, controls)."""
+    if "run_id" not in df.columns:
+        return df, df.iloc[0:0]
+    m = df["run_id"].astype(str).map(is_control)
+    return df[~m].copy(), df[m].copy()
+
 
 def load_log(path: Path = LOG) -> pd.DataFrame:
     df = pd.read_csv(path)
@@ -43,8 +70,12 @@ def recipe_matrix(df: pd.DataFrame, metric: str = "spearman") -> pd.DataFrame:
         + " | " + df["features"].fillna("")
         + df["hypotheses"].fillna("").apply(lambda h: f" | {h}" if isinstance(h, str) and h else "")
     )
+    if "holdout_protein" in df.columns:
+        df["split_mode"] = df["split_mode"].astype(str) + df["holdout_protein"].fillna("").apply(
+            lambda p: f"[->{p}]" if isinstance(p, str) and p else "")
     piv = df.pivot_table(index="recipe", columns="split_mode", values=metric, aggfunc="mean")
-    cols = [c for c in ("random", "unseen_aptamer", "unseen_protein", "unseen_both") if c in piv.columns]
+    order = [c for a in AXIS_ORDER for c in piv.columns if c == a or c.startswith(a + "[")]
+    cols = order + [c for c in piv.columns if c not in order]
     piv = piv[cols]
     if "random" in piv.columns:
         for c in cols:
@@ -97,10 +128,18 @@ def main() -> None:
     args = ap.parse_args()
 
     df = load_log(args.log)
-    print(f"{len(df)} runs in {args.log}")
+    df, controls = drop_controls(df)
+    print(f"{len(df)} runs in {args.log}  ({len(controls)} shuffled-label control(s) held out)")
+    if len(controls):
+        c = controls[args.metric].dropna()
+        if len(c):
+            worst = float(c.abs().max())
+            print(f"  negative control {args.metric}: {', '.join(f'{v:+.4f}' for v in c)}"
+                  f"   {'OK' if worst < 0.05 else '!! ABOVE 0.05 -- SOMETHING LEAKS'}")
     ceiling = df["replicate_ceiling"].dropna()
     if len(ceiling):
-        print(f"replicate ceiling (pearson): {ceiling.iloc[-1]} -- the horizontal line on the slide")
+        print(f"replicate ceiling (spearman): {ceiling.iloc[-1]} -- the horizontal line on the "
+              "slide. See metrics.replicate_ceiling: n=55, the CI is wide.")
 
     if args.compare:
         res = compare(df, args.compare[0], args.compare[1], args.metric)
@@ -120,8 +159,12 @@ def main() -> None:
 
     print(f"\n--- {args.metric} by recipe x split axis (mean over seeds) ---")
     print(recipe_matrix(df, args.metric).to_string())
-    print("\n--- seed spread (sd) ---")
-    print(df.groupby(["split_mode"])[args.metric].agg(["mean", "std", "count"]).round(4).to_string())
+    print("\n--- seed spread (sd), controls excluded ---")
+    key = ["split_mode"] + (["holdout_protein"] if "holdout_protein" in df.columns else [])
+    sp = df.copy()
+    if "holdout_protein" in sp.columns:
+        sp["holdout_protein"] = sp["holdout_protein"].fillna("")
+    print(sp.groupby(key)[args.metric].agg(["mean", "std", "count"]).round(4).to_string())
 
 
 if __name__ == "__main__":
