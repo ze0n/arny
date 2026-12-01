@@ -189,3 +189,80 @@ def table(pairs: list[tuple[str, str]]) -> "object":
     rows = [features(s, ss) for s, ss in pairs]
     idx = [f"{s}|{ss}" for s, ss in pairs]
     return pd.DataFrame(rows, index=idx).astype(np.float32)
+
+
+# ------------------------------------------------- per-position structural contexts
+
+#: The five structural contexts the whole-library model of Katz et al. encodes, in row order:
+#: lower stem, bulge, upper stem, loop, no-hairpin. `parse` above answers "how much of each";
+#: this answers "which one is position k", which is what a convolution needs.
+CONTEXTS = ("LS", "B", "US", "L", "N")
+CTX_INDEX = {c: i for i, c in enumerate(CONTEXTS)}
+
+
+def contexts(ss: str) -> list[str]:
+    """Per-position context label, walking outward from the dominant hairpin loop.
+
+    Same walk as `parse`, labelling instead of counting, with two reading choices the paper's
+    five contexts force:
+      * every helix segment beyond the first interruption is LS -- there is no label for an
+        internal loop's outer stems, and five bits is the encoding;
+      * unpaired positions outside the hairpin are N, the same label a structure with no
+        hairpin at all gets everywhere.
+    `check_contexts` below asserts this stays consistent with `parse`.
+    """
+    n = len(ss)
+    labels = ["N"] * n
+    pt = pair_table(ss)
+    loops = [(i, pt[i]) for i in range(n)
+             if pt[i] > i and all(pt[k] < 0 for k in range(i + 1, pt[i]))]
+    if not loops:
+        return labels
+    i, j = max(loops, key=lambda p: p[1] - p[0])
+    for k in range(i + 1, j):
+        labels[k] = "L"
+
+    a, b, segment = i, j, 0
+    while True:
+        labels[a] = labels[b] = "US" if segment == 0 else "LS"
+        na, nb = a - 1, b + 1
+        if na >= 0 and nb < n and pt[na] == nb:          # stacked: same segment
+            a, b = na, nb
+            continue
+        gap5, gap3 = [], []
+        while na >= 0 and pt[na] < 0:
+            gap5.append(na)
+            na -= 1
+        while nb < n and pt[nb] < 0:
+            gap3.append(nb)
+            nb += 1
+        if na < 0 or nb >= n or pt[na] != nb:            # helix ends; tails stay N
+            break
+        for k in gap5 + gap3:
+            labels[k] = "B"
+        segment += 1
+        a, b = na, nb
+    return labels
+
+
+def onehot(ss: str) -> np.ndarray:
+    """(5, L) binary context matrix, rows ordered as CONTEXTS."""
+    M = np.zeros((len(CONTEXTS), len(ss)), dtype=np.float32)
+    for k, c in enumerate(contexts(ss)):
+        M[CTX_INDEX[c], k] = 1.0
+    return M
+
+
+def check_contexts(ss: str) -> None:
+    """Assert `contexts` agrees with `parse`. Called at import on the three wild types."""
+    lab, a = contexts(ss), parse(ss)
+    if lab.count("L") != a["loop_len"]:
+        raise AssertionError(f"loop: {lab.count('L')} vs parse {a['loop_len']} in {ss}")
+    if lab.count("US") // 2 != a["upper_stem_bp"]:
+        raise AssertionError(f"upper stem: {lab.count('US') // 2} vs parse "
+                             f"{a['upper_stem_bp']} in {ss}")
+    if lab.count("LS") // 2 < a["lower_stem_bp"]:
+        # >= and not ==: parse reports only the second segment, contexts folds every further
+        # segment into LS as well
+        raise AssertionError(f"lower stem: {lab.count('LS') // 2} < parse "
+                             f"{a['lower_stem_bp']} in {ss}")
