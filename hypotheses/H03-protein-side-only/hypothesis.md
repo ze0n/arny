@@ -1,7 +1,7 @@
 ---
 id: H03
 title: "The protein side alone explains most of the signal"
-status: proposed          # proposed | validated | rejected | tested
+status: rejected          # proposed | validated | rejected | tested
 tier: "A"
 cost: "seconds"
 patch:
@@ -13,7 +13,8 @@ requires:
   - features.rna_kmer
   - features.protein_physchem
 falsified_if: >
-  rho < 0.3 on the random split -- the protein side alone explains little, and the aptamer carries the signal
+  n/a -- retired on 2026-12-01: the delivered dataset has three proteins,
+  which makes this hypothesis degenerate. See "Why this was retired".
 ---
 # H03 — The protein side alone explains most of the signal
 
@@ -25,9 +26,17 @@ falsified_if: >
 
 **Falsified if:** rho < 0.3 on the random split -- the protein side alone explains little, and the aptamer carries the signal
 
+## Why this was retired
+
+> Retired **2026-12-01**, when the problem statement and dataset were released.
+
+The dataset has **three proteins**. "Protein features only" is therefore a model with three distinct inputs, and it can do nothing but predict each protein's own mean `rscore`. That is a useful number — MS2 −4.13, PP7 −6.98, Qβ −14.46 — but it is a one-line baseline, not a hypothesis, and it is reported by **H26** and **H28** as a matter of course.
+
+The question this was written to ask — *does the protein side carry independent signal?* — is now asked properly by **H29** (leave one protein out) and **H30** (shared site quality versus per-protein residual).
+
 ## Status
 
-`proposed` — see [results.md](results.md). Statuses: `proposed` (written down, not yet
+`rejected` — see [results.md](results.md). Statuses: `proposed` (written down, not yet
 chosen) → `validated` (selected to run) → `tested` (run, results recorded), or `rejected`
 (not realistic, or not worth the hours).
 

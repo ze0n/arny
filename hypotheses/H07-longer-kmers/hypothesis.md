@@ -1,25 +1,29 @@
 ---
 id: H07
-title: "Longer k-mers capture the real motif"
+title: "On a 20-nucleotide site, a long k-mer is memorisation"
 status: proposed          # proposed | validated | rejected | tested
 tier: "A"
-cost: "seconds-minutes"
+cost: "seconds"
 patch:
-  features.rna_kmer_k: [3, 4, 5, 6]
+  features.rna_kmer_k: [3, 4, 5]
 requires:
   - features.rna_kmer_k
 falsified_if: >
-  no gain on random, OR a gain on random with a LOSS on unseen_aptamer (memorisation)
+  k=5 gains on `random` AND holds that gain on `unseen_cluster` -- then it is a motif after all, and the memorisation worry was wrong
 ---
-# H07 — Longer k-mers capture the real motif
+# H07 — On a 20-nucleotide site, a long k-mer is memorisation
 
-**Claim.** Binding motifs are longer than 4 nt, so 5- and 6-mers should carry signal that 3- and 4-mers miss.
+**Claim.** Sites are 14–27 nt, so a 6-mer occurs at most 22 times per sequence and is very nearly a unique fingerprint of it. Extending k should therefore buy a large gain on a random split and lose it entirely on a cluster split. This hypothesis is now a **leakage probe**, not a feature search: the shape of the gain across axes is the result.
 
-**Why it might be false.** 4^6 = 4096 features on a few thousand rows is mostly noise, and long k-mers are near-unique per sequence.
+**Why it might be false.** MS2's loop has a genuine conserved sequence signature of about that length, so a 5-mer may capture a real motif for at least one of the three proteins. If so, the gain survives clustering — for MS2 and not for PP7, which would be a finding worth a slide.
 
-**What we measure.** rho per axis, with special attention to the random/unseen_aptamer divergence.
+**What we measure.** k ∈ {[3,4], [3,4,5], [3,4,5,6]} across all axes, per protein. Watch the *divergence* between `random` and `unseen_cluster`, not the level.
 
-**Falsified if:** no gain on random, OR a gain on random with a LOSS on unseen_aptamer (memorisation)
+**Falsified if:** k=5 gains on `random` AND holds that gain on `unseen_cluster` -- then it is a motif after all, and the memorisation worry was wrong
+
+## Revised on the reveal
+
+> Rewritten **2026-12-01**, when the problem statement and dataset landed. Reframed and the k list capped at 5. Prep assumed ~80 nt SELEX aptamers, where a 6-mer is a motif; on a 20 nt designed hairpin it is closer to an identifier. The original falsification condition already anticipated this ("a gain on random with a LOSS on unseen_aptamer"), so the hypothesis has been inverted to make that outcome the *expected* one and test for it deliberately. Positional information now belongs to H24 instead.
 
 ## Status
 

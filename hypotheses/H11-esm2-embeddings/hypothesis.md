@@ -1,7 +1,7 @@
 ---
 id: H11
 title: "A protein language model helps on the protein side"
-status: proposed          # proposed | validated | rejected | tested
+status: rejected          # proposed | validated | rejected | tested
 tier: "A"
 cost: "~minutes GPU, then cached"
 patch:
@@ -9,7 +9,8 @@ patch:
 requires:
   - features.protein_embedding
 falsified_if: >
-  the CI contains 0, or the gain appears only on random and not on unseen_protein
+  n/a -- retired on 2026-12-01: the delivered dataset has three proteins,
+  which makes this hypothesis degenerate. See "Why this was retired".
 ---
 # H11 — A protein language model helps on the protein side
 
@@ -21,9 +22,17 @@ falsified_if: >
 
 **Falsified if:** the CI contains 0, or the gain appears only on random and not on unseen_protein
 
+## Why this was retired
+
+> Retired **2026-12-01**, when the problem statement and dataset were released.
+
+An ESM-2 embedding of three proteins is three vectors. On any split that keeps all three in training it is a three-row lookup, strictly dominated by a one-hot on `rbp`, and a GBDT will find that out immediately.
+
+A protein language model is only meaningful here when a protein is genuinely held out, so it survives as **arm (c) of H29** — can an ESM-2 embedding place an unseen coat protein between the two it was trained on, respecting the MS2/Qβ homology? That is a real question. "Does ESM-2 add features?" is not.
+
 ## Status
 
-`proposed` — see [results.md](results.md). Statuses: `proposed` (written down, not yet
+`rejected` — see [results.md](results.md). Statuses: `proposed` (written down, not yet
 chosen) → `validated` (selected to run) → `tested` (run, results recorded), or `rejected`
 (not realistic, or not worth the hours).
 

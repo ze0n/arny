@@ -1,6 +1,6 @@
 # H02 — results
 
-**Resolution: `tested`**
+**Resolution: `validated`** — the synthetic-data run below is void after the 2026-12-01 dataset reveal. Re-measure on `interactions.csv`.
 
 Run on **synthetic** data, all four axes.
 
