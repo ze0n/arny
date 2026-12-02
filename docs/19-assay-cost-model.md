@@ -63,6 +63,51 @@ explain.
    steps down at volume breakpoints. Four points cannot resolve a kink. The fitted `c` is then an
    average rate over the range, not a true per-variant price.
 
+### The banded reading, worked out
+
+Chart: [`assets/20-tier-pricing.html`](assets/20-tier-pricing.html). Reproduce with
+`python scripts/tier_pricing.py`.
+
+If the quote is a **lookup table** — the listed price applies to the whole order once you reach
+that size — then `bill = N × rate(band)`, and the bill stops being monotonic. Ordering one more
+variant can cut the bill by six figures:
+
+| | bill just below the breakpoint | bill at the breakpoint |
+|---|---:|---:|
+| 20,000 | €219,989 at 19,999 | **€64,000** |
+| 100,000 | €319,997 at 99,999 | **€100,000** |
+| 2,000,000 | €1,999,999 at 1,999,999 | **€1,020,000** |
+
+So there are break-even sizes above which you should simply order up to the next tier:
+
+| above … variants | order this instead |
+|---:|---:|
+| 5,818 | 20,000 |
+| 31,250 | 100,000 |
+| 1,020,000 | 2,000,000 |
+
+Under this reading **only four library sizes are worth ordering at all** — 5,000, 20,000, 100,000,
+2,000,000 — and everything between them is dominated.
+
+**It bears directly on the library already ordered.** 65,536 sits in the 20,000–100,000 band:
+
+| reading | bill for 65,536 | € / datapoint |
+|---|---:|---:|
+| smooth | €85,457 | 1.30 |
+| flat rate | **€209,715** | 3.20 |
+
+and 100,000 variants cost €100,000 flat — **€110k less than the 65,536 ordered, for 1.5× the
+data.** If the quote is a lookup table, the order should have been 100,000.
+
+A third reading, **progressive brackets** (each band charged at its own rate, like income tax), is
+**ruled out by the quote itself**: it would put 20,000 variants at €103,000, i.e. €2.27 per
+datapoint, not the €3.20 quoted. Only the flat-rate and smooth readings reproduce all four prices,
+which is exactly why four points cannot separate them.
+
+**This is now the first question for the vendor**, ahead of the four already listed below: *is the
+quoted price a rate for the whole order at that size, or a point on a continuous curve?* The answer
+is worth €110k on an order that may already be placed.
+
 Incremental buys, taking 5 000 as the base:
 
 | go to | extra variants | extra cost | ratio |
