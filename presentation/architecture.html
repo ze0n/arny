@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Схема: ноутбук как пульт, GPU в облаке AWS</title>
+<style>
+  :root{
+    --ink:#17171A; --muted:#6B6B70; --line:#DCDCD6; --card:#FFFFFF; --sub:#F1F1EE;
+    --perim:#F7F5FD; --cloud:#FCF2EC; --rail:#EEEBFC;
+    --blue:#2F6FB5; --clay:#B9532F; --green:#3C7A52; --amber:#A3742A; --violet:#6A52CE;
+    --wire:#8A8A90;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#ECECEA; --muted:#A0A0A6; --line:#35353C; --card:#1E1E24; --sub:#282830;
+      --perim:#17161F; --cloud:#241B18; --rail:#221C3A;
+      --blue:#7FB2E8; --clay:#E89070; --green:#7FC095; --amber:#DDB165; --violet:#A694F0;
+      --wire:#80808A;
+    }
+  }
+  html,body{margin:0;padding:0;background:transparent;}
+  .wrap{width:100%;}
+  svg{width:100%;height:auto;display:block;font-family:ui-sans-serif,-apple-system,"Segoe UI",Inter,system-ui,sans-serif;}
+  .t1{fill:var(--ink);font-size:30px;font-weight:700;}
+  .t2{fill:var(--muted);font-size:16px;}
+  .card{fill:var(--card);stroke:var(--line);stroke-width:1.5;}
+  .ct{fill:var(--ink);font-size:20px;font-weight:700;}
+  .cs{fill:var(--muted);font-size:13px;font-weight:600;letter-spacing:.09em;}
+  .b{fill:var(--ink);font-size:15px;}
+  .bm{fill:var(--muted);font-size:13.5px;}
+  .lbl{fill:var(--muted);font-size:12.5px;font-weight:600;}
+  .wire{stroke:var(--wire);stroke-width:2;fill:none;}
+  .perim{fill:var(--perim);stroke:var(--violet);stroke-width:2;stroke-dasharray:9 7;}
+  .ptag{fill:var(--violet);font-size:14px;font-weight:700;letter-spacing:.1em;}
+  .adv{fill:none;stroke:var(--line);stroke-width:1.5;}
+  .advt{fill:var(--ink);font-size:16.5px;font-weight:700;}
+  .advb{fill:var(--muted);font-size:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<svg viewBox="0 0 1440 1090" role="img" aria-label="Схема: ноутбук с панелью T3 как control node, интерфейс Tailscale SSH, машины SageMaker в облаке AWS, git-репозиторий и трекинг экспериментов — всё внутри периметра Tailscale">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+
+  <text class="t1" x="36" y="40">Как я гонял эксперименты: ноутбук — пульт, GPU — в облаке</text>
+  <text class="t2" x="36" y="70">Всё внутри одного частного периметра. Код, ноутбуки и машины создаёт Claude — я читаю результат.</text>
+
+  <!-- ПЕРИМЕТР TAILSCALE -->
+  <rect class="perim" x="34" y="96" width="1372" height="730" rx="26"/>
+  <text class="ptag" x="60" y="128">TAILSCALE TAILNET</text>
+  <text class="bm" x="236" y="128">частная WireGuard-сеть · идентичность устройств · ни одного входящего порта · ключи не лежат на диске</text>
+
+  <!-- ===== НОУТБУК + ПАНЕЛЬ T3 ===== -->
+  <text class="cs" x="70" y="180" fill="var(--blue)">НОУТБУК · CONTROL NODE</text>
+  <rect x="70" y="196" width="340" height="240" rx="12" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+  <line x1="70" y1="228" x2="410" y2="228" stroke="var(--line)" stroke-width="1.5"/>
+  <circle cx="88" cy="212" r="4" fill="var(--muted)"/>
+  <circle cx="102" cy="212" r="4" fill="var(--muted)"/>
+  <circle cx="116" cy="212" r="4" fill="var(--muted)"/>
+  <text x="134" y="217" font-size="14" font-weight="700" fill="var(--ink)">T3 Code</text>
+  <text x="398" y="217" font-size="12" fill="var(--muted)" text-anchor="end">панель взаимодействия</text>
+
+  <rect x="82" y="240" width="96" height="184" rx="8" fill="var(--sub)"/>
+  <rect x="92" y="252" width="76" height="16" rx="5" fill="var(--blue)" opacity="0.35"/>
+  <rect x="92" y="276" width="76" height="16" rx="5" fill="var(--line)"/>
+  <rect x="92" y="300" width="76" height="16" rx="5" fill="var(--line)"/>
+  <rect x="92" y="324" width="76" height="16" rx="5" fill="var(--line)"/>
+  <rect x="92" y="348" width="46" height="16" rx="5" fill="var(--line)"/>
+
+  <text x="192" y="258" font-size="13" font-weight="700" fill="var(--ink)">node-1 · обучение</text>
+  <rect x="192" y="268" width="132" height="26" rx="9" fill="var(--sub)"/>
+  <rect x="216" y="302" width="182" height="42" rx="9" fill="var(--blue)" opacity="0.18"/>
+  <rect x="192" y="352" width="112" height="22" rx="9" fill="var(--sub)"/>
+  <circle cx="198" cy="400" r="4" fill="var(--green)"/>
+  <text x="208" y="404" font-size="12.5" fill="var(--muted)">node-1</text>
+  <circle cx="266" cy="400" r="4" fill="var(--green)"/>
+  <text x="276" y="404" font-size="12.5" fill="var(--muted)">node-2</text>
+  <circle cx="334" cy="400" r="4" fill="var(--green)"/>
+  <text x="344" y="404" font-size="12.5" fill="var(--muted)">node-3</text>
+
+  <path d="M46 436 H434 L456 460 H24 Z" fill="var(--line)"/>
+  <text class="bm" x="70" y="486">Claude планирует, пишет код и ревьюит</text>
+
+  <!-- Я -->
+  <rect class="card" x="70" y="512" width="340" height="140" rx="16"/>
+  <rect x="70" y="512" width="6" height="140" rx="3" fill="var(--ink)"/>
+  <text class="cs" x="98" y="542" fill="var(--muted)">ЧЕЛОВЕК В КОНТУРЕ</text>
+  <text class="ct" x="98" y="570">Я</text>
+  <text class="bm" x="98" y="600">Открываю ноутбуки, читаю метрики,</text>
+  <text class="bm" x="98" y="622">принимаю результат или разворачиваю.</text>
+  <path class="wire" d="M370 512 V468" stroke="var(--ink)" marker-end="url(#ah)"/>
+  <text class="lbl" x="382" y="494">правлю курс</text>
+
+  <!-- ===== GIT ===== -->
+  <rect class="card" x="470" y="156" width="272" height="126" rx="16"/>
+  <rect x="470" y="156" width="6" height="126" rx="3" fill="var(--green)"/>
+  <text class="cs" x="496" y="186" fill="var(--green)">ОБЩЕЕ СОСТОЯНИЕ</text>
+  <text class="ct" x="496" y="214">Git-репозиторий</text>
+  <text class="bm" x="496" y="240">код · ноутбуки · конфиги · промпты</text>
+  <text class="bm" x="496" y="262">push / pull — и журнал передачи задач</text>
+  <path class="wire" d="M410 219 H462" stroke="var(--green)" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <path class="wire" d="M742 222 H806 Q820 222 820 236 V360" stroke="var(--green)" marker-end="url(#ah)"/>
+  <text class="lbl" x="802" y="208" text-anchor="middle" fill="var(--green)">clone / commit</text>
+
+  <!-- ===== TAILSCALE SSH — ИНТЕРФЕЙС ===== -->
+  <rect x="480" y="300" width="76" height="360" rx="18" fill="var(--rail)" stroke="var(--violet)" stroke-width="2"/>
+  <text transform="rotate(-90 510 480)" x="510" y="480" text-anchor="middle" dominant-baseline="central"
+        font-size="17" font-weight="700" fill="var(--violet)" letter-spacing="1.6">TAILSCALE SSH</text>
+  <text transform="rotate(-90 536 480)" x="536" y="480" text-anchor="middle" dominant-baseline="central"
+        font-size="12" fill="var(--muted)">единый вход ко всем нодам</text>
+  <circle cx="480" cy="360" r="6" fill="var(--violet)"/>
+  <circle cx="556" cy="411" r="6" fill="var(--violet)"/>
+  <circle cx="556" cy="501" r="6" fill="var(--violet)"/>
+  <circle cx="556" cy="591" r="6" fill="var(--violet)"/>
+  <path class="wire" d="M410 360 H474" stroke="var(--violet)" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <path class="wire" d="M556 411 H712" stroke="var(--violet)" marker-end="url(#ah)"/>
+  <path class="wire" d="M556 501 H712" stroke="var(--violet)" marker-end="url(#ah)"/>
+  <path class="wire" d="M556 591 H712" stroke="var(--violet)" marker-end="url(#ah)"/>
+
+  <!-- ===== ОБЛАКО AWS ===== -->
+  <path d="M710 670 C645 670 620 615 650 570 C612 525 634 455 694 442
+           C690 350 782 292 864 326 C912 244 1032 238 1086 312
+           C1156 268 1262 312 1272 396 C1342 408 1366 482 1332 540
+           C1364 590 1338 668 1272 670 Z"
+        fill="var(--cloud)" stroke="var(--clay)" stroke-width="2"/>
+  <text x="1000" y="332" text-anchor="middle" font-size="19" font-weight="700" fill="var(--clay)">AWS · облако</text>
+  <text class="bm" x="1000" y="356" text-anchor="middle">SageMaker-инстансы · создаются и гасятся самим Claude</text>
+
+  <g>
+    <rect class="card" x="716" y="372" width="538" height="78" rx="12"/>
+    <rect x="716" y="372" width="5" height="78" rx="2.5" fill="var(--clay)"/>
+    <circle cx="740" cy="411" r="5" fill="var(--violet)"/>
+    <text class="b" x="758" y="404" font-weight="700">node-1 · ml.g5.2xlarge</text>
+    <text class="bm" x="758" y="428">claude --headless · обучение · пишет ноутбук и коммитит</text>
+  </g>
+  <g>
+    <rect class="card" x="716" y="462" width="538" height="78" rx="12"/>
+    <rect x="716" y="462" width="5" height="78" rx="2.5" fill="var(--clay)"/>
+    <circle cx="740" cy="501" r="5" fill="var(--violet)"/>
+    <text class="b" x="758" y="494" font-weight="700">node-2 · ml.g5.2xlarge</text>
+    <text class="bm" x="758" y="518">claude --headless · перебор гиперпараметров</text>
+  </g>
+  <g>
+    <rect class="card" x="716" y="552" width="538" height="78" rx="12"/>
+    <rect x="716" y="552" width="5" height="78" rx="2.5" fill="var(--clay)"/>
+    <circle cx="740" cy="591" r="5" fill="var(--violet)"/>
+    <text class="b" x="758" y="584" font-weight="700">node-3 · jupyter</text>
+    <text class="bm" x="758" y="608">ноутбуки, которые я открываю глазами</text>
+  </g>
+
+  <!-- Jupyter по tailnet -->
+  <path class="wire" d="M410 596 H452 Q466 596 466 610 V670 Q466 684 480 684 H746 Q760 684 760 670 V634"
+        stroke="var(--blue)" stroke-dasharray="7 6" marker-end="url(#ah)"/>
+  <text class="lbl" x="486" y="676" fill="var(--blue)">Jupyter по tailnet — без публичного порта</text>
+
+  <!-- ===== ТРЕКИНГ ===== -->
+  <rect class="card" x="70" y="708" width="1290" height="104" rx="16"/>
+  <rect x="70" y="708" width="6" height="104" rx="3" fill="var(--amber)"/>
+  <text class="cs" x="98" y="738" fill="var(--amber)">ДОКАЗАТЕЛЬСТВА</text>
+  <text class="ct" x="98" y="766">Трекинг экспериментов</text>
+  <text class="bm" x="98" y="792">каждый run, его параметры и метрики</text>
+  <text class="bm" x="520" y="744">Пишут машины — сами, по ходу обучения.</text>
+  <text class="bm" x="520" y="768">Читаю я — чтобы смотреть цифры, а не верить словам.</text>
+  <text class="bm" x="520" y="792">Любой результат можно перепроверить задним числом.</text>
+  <text class="bm" x="940" y="756" fill="var(--ink)">Машины можно гасить в любой момент.</text>
+  <text class="bm" x="940" y="780">Репозиторий и трекер — это всё, что остаётся.</text>
+
+  <path class="wire" d="M1000 674 V700" stroke="var(--amber)" marker-end="url(#ah)"/>
+  <text class="lbl" x="1012" y="694" fill="var(--amber)">runs, метрики</text>
+  <path class="wire" d="M250 708 V658" stroke="var(--amber)" marker-end="url(#ah)"/>
+  <text class="lbl" x="262" y="688" fill="var(--amber)">я смотрю</text>
+
+  <!-- ===== ПОЧЕМУ ТАК ===== -->
+  <line class="adv" x1="36" y1="860" x2="1404" y2="860"/>
+  <text class="cs" x="36" y="894" fill="var(--muted)">ПОЧЕМУ ИМЕННО ТАК</text>
+
+  <rect class="adv" x="36" y="916" width="320" height="138" rx="14"/>
+  <text class="advt" x="60" y="950">Ноутбук — это пульт</text>
+  <text class="advb" x="60" y="980">Вся оркестрация в одном месте.</text>
+  <text class="advb" x="60" y="1002">GPU-машины — расходник: создал,</text>
+  <text class="advb" x="60" y="1024">использовал, погасил.</text>
+
+  <rect class="adv" x="384" y="916" width="320" height="138" rx="14"/>
+  <text class="advt" x="408" y="950">Работа переживает крышку</text>
+  <text class="advb" x="408" y="980">Claude на ноутбуке передаёт задачу</text>
+  <text class="advb" x="408" y="1002">Claude на машине. Закрываю ноутбук —</text>
+  <text class="advb" x="408" y="1024">счёт идёт дальше.</text>
+
+  <rect class="adv" x="732" y="916" width="320" height="138" rx="14"/>
+  <text class="advt" x="756" y="950">Claude делает, я проверяю</text>
+  <text class="advb" x="756" y="980">Код, ноутбуки и сами машины создаёт</text>
+  <text class="advb" x="756" y="1002">Claude. Моя работа — читать вывод</text>
+  <text class="advb" x="756" y="1024">и судить результат.</text>
+
+  <rect class="adv" x="1080" y="916" width="320" height="138" rx="14"/>
+  <text class="advt" x="1104" y="950">Замкнутый периметр</text>
+  <text class="advb" x="1104" y="980">Ни порта наружу, ни одного открытого</text>
+  <text class="advb" x="1104" y="1002">Jupyter. Каждый хоп — внутри tailnet,</text>
+  <text class="advb" x="1104" y="1024">устройство к устройству.</text>
+</svg>
+</div>
+</body>
+</html>
