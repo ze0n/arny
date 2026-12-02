@@ -1,0 +1,58 @@
+==============================================================================
+CROSS-PROTEIN TRANSFER -- HEADLINE NUMBERS
+==============================================================================
+
+[A] label-level agreement between proteins (Spearman, shared aptamers)
+    MS2 vs Qb      rho=+0.2924  n=13,938   (homologous)
+    PP7 vs MS2     rho=+0.2746  n=14,931   
+    PP7 vs Qb      rho=+0.2979  n=13,804   
+
+[B] zero-shot, best off-diagonal transfer per target protein
+    -> PP7  best source Qb   rho=+0.3793 auc=0.5854
+    -> MS2  best source Qb   rho=+0.3721 auc=0.4608
+    -> Qb   best source MS2  rho=+0.3274 auc=0.5576
+
+[C] orthogonality control, measured vs predicted on wild-type sites
+    see C1 figure; off-diagonal cross-reactions are real and documented
+
+[D] leave-one-protein-out (3 seeds, protein-blind)
+    -> PP7  rho=+0.3924 (sd 0.0054)  auc=0.5874   best zero-shot rho=+0.3793
+    -> MS2  rho=+0.3874 (sd 0.0195)  auc=0.4718   best zero-shot rho=+0.3721
+    -> Qb   rho=+0.3546 (sd 0.0120)  auc=0.5769   best zero-shot rho=+0.3274
+
+[D2] one conditioned model vs three published models (both in-sample)
+    PP7  conditioned rho=+0.4538 vs published rho=+0.4149
+    MS2  conditioned rho=+0.4378 vs published rho=+0.4865
+    Qb   conditioned rho=+0.5292 vs published rho=+0.4530
+
+[E] fine-tuning: smallest N whose best transfer mode beats scratch by >0.02 rho
+    PP7  N=50 (mode probe)
+    MS2  N=50 (mode full)
+    Qb   N=50 (mode full)
+    and the N at which the best transfer mode first clears rho=0.30:
+    PP7  N=50
+    MS2  N=200
+    Qb   N=50
+
+[F] sampling strategy at N=200 (linear probe), best and worst
+    PP7  best random            +0.3778   worst stratified_class  +0.2231   spread +0.1547
+    MS2  best one_class         +0.3329   worst stratified_class  +0.0738   spread +0.2590
+    Qb   best random            +0.3648   worst stratified_class  +0.2880   spread +0.0768
+
+==============================================================================
+H29 VERDICT
+==============================================================================
+Falsification condition: "all three held-out proteins score at or below the
+per-protein mean predictor, i.e. nothing about protein identity transfers".
+The mean predictor scores Spearman 0.000 and AUC 0.500.
+    PP7  beats the mean predictor: True
+    MS2  beats the mean predictor: False
+    Qb   beats the mean predictor: True
+
+NOT FALSIFIED -- transfer is real for: PP7, Qb
+
+Homology ordering (the second, stronger claim):
+    MS2 -> Qb  rho=+0.3274      Qb -> MS2  rho=+0.3721
+    mean of all transfers involving PP7  rho=+0.3360
+    expected: the homologous pair transfers better than anything with PP7 in it
+    holds: False
