@@ -1,3 +1,6 @@
 [submodule "external/SynRBPbind"]
 	path = external/SynRBPbind
 	url = https://github.com/OrensteinLab/SynRBPbind.git
+[submodule "thermodynamics"]
+	path = thermodynamics
+	url = https://github.com/zaidihamza-del/interfacehack-k2h
