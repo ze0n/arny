@@ -1,0 +1,3 @@
+[submodule "external/SynRBPbind"]
+	path = external/SynRBPbind
+	url = https://github.com/OrensteinLab/SynRBPbind.git
