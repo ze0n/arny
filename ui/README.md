@@ -76,13 +76,39 @@ zero-shot transfer model:
 
 | protein | zero-shot | best design in the page |
 |---|---:|---:|
-| PP7 | 0.332 | 0.351 |
-| MS2 | 0.271 | 0.271 |
-| Qβ | 0.296 | 0.296 |
+| PP7 | 0.303 | 0.303 |
+| MS2 | 0.296 | 0.296 |
+| Qβ | 0.334 | 0.356 |
 
 So the console's verdict box usually reads *"this order is not predicted to pay for itself"*.
-That is the finding, not a placeholder. It is a statement about one model class — a ridge on
-k-mers plus anatomy — and the page says so.
+That is the finding, not a placeholder.
+
+The numbers now come from the published CNN architecture on the organisers' dataset, three
+seeds, evaluated on held-out design families, with zero-shot measured on exactly those rows
+(`scripts/katz_baseline/stageE_split_axis.py`). An earlier version used a ridge on k-mers plus
+anatomy, which put every gain at 0.000; the CNN finds a little more, so the model class does
+matter — just not enough to change the verdict.
+
+### The split axis is most of the apparent gain
+
+The same run varied one thing: whether the N revealed rows are drawn uniformly (so training and
+test rows share design families, and rows inside a family are near-identical) or whole families
+are held out first. Gain at N = 2,000, measured against zero-shot **on the same test rows**:
+
+| protein | uniform draw | families held out |
+|---|---:|---:|
+| PP7 | +0.034 | +0.020 |
+| MS2 | +0.030 | −0.014 |
+| Qβ | +0.026 | +0.022 |
+
+Both are small. The uniform-draw column is the one a naive experiment reports, and it is roughly
+double — on MS2 it is the difference between a gain and a loss. A design tool exists to propose
+sequences unlike those already measured, so the right-hand column is the one it must quote.
+
+One framing to avoid, which caught us first: comparing N = 2,000 against N = 50 rather than
+against zero-shot. Fine-tuning on 50 rows *damages* the model relative to zero-shot on two of
+three proteins, so that comparison counts the recovery from self-inflicted harm as a gain and
+inflates it threefold.
 
 One more thing the chart makes visible: the measured range ends at 5,000 labels and the vendor's
 minimum order is 5,000 variants. Everything we can defend with data sits at or below the smallest
