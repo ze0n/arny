@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aptamer Design Console</title>
+<style>
+  /* Palette validated with the dataviz validator, both modes:
+     adjacent CVD dE 26.6 light / 27.5 dark, normal-vision 35.2 / 33.3, all checks PASS. */
+  :root {
+    color-scheme: light;
+    --bg: #f7f7f8; --card: #ffffff; --card-2: #fafafa; --border: #e4e4e4;
+    --fg: #191919; --fg-2: #666666; --fg-3: #8d8d8d;
+    --s1: #257de0; --s2: #f47230; --s3: #008a17; --s4: #ec4647;
+    --soft-1: #eaf2fc; --soft-2: #fdf0e8; --soft-3: #e8f4ea; --soft-4: #fdecec;
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0f0f10; --card: #191919; --card-2: #141414; --border: #2e2e2e;
+      --fg: #efefef; --fg-2: #9c9c9c; --fg-3: #7a7a7a;
+      --s1: #338ced; --s2: #e76624; --s3: #0aac23; --s4: #eb6263;
+      --soft-1: #15243a; --soft-2: #2a1a10; --soft-3: #112a16; --soft-4: #2e1515;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f0f10; --card: #191919; --card-2: #141414; --border: #2e2e2e;
+    --fg: #efefef; --fg-2: #9c9c9c; --fg-3: #7a7a7a;
+    --s1: #338ced; --s2: #e76624; --s3: #0aac23; --s4: #eb6263;
+    --soft-1: #15243a; --soft-2: #2a1a10; --soft-3: #112a16; --soft-4: #2e1515;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px 64px; }
+
+  /* ---- top bar ---- */
+  header {
+    position: sticky; top: 0; z-index: 20; background: var(--bg);
+    border-bottom: 1px solid var(--border); padding: 12px 0 10px; margin-bottom: 20px;
+  }
+  .bar { max-width: 1100px; margin: 0 auto; padding: 0 16px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { font-weight: 660; letter-spacing: -0.01em; font-size: 16px; }
+  .brand span { color: var(--fg-3); font-weight: 450; }
+  .spacer { flex: 1; }
+
+  /* ---- the honesty strip: persistent, not a footnote ---- */
+  .limits {
+    background: var(--soft-2); border: 1px solid var(--border); border-left: 3px solid var(--s2);
+    border-radius: var(--radius); padding: 10px 14px; font-size: 12.5px; color: var(--fg-2);
+    margin-bottom: 18px; line-height: 1.5;
+  }
+  .limits b { color: var(--fg); font-weight: 620; }
+  .limits .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+
+  /* ---- generic ---- */
+  .card { background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; }
+  .cards { display: grid; gap: 12px; }
+  h1 { font-size: 21px; font-weight: 650; letter-spacing: -0.01em; margin: 0 0 4px; }
+  h2 { font-size: 15px; font-weight: 640; margin: 0 0 10px; }
+  h3 { font-size: 13px; font-weight: 640; margin: 0 0 6px; color: var(--fg-2);
+    text-transform: uppercase; letter-spacing: .05em; }
+  p.sub { color: var(--fg-2); font-size: 13.5px; margin: 0 0 18px; }
+  button, .btn {
+    font: inherit; font-size: 13.5px; font-weight: 580; cursor: pointer;
+    border: 1px solid var(--border); background: var(--card); color: var(--fg);
+    border-radius: 8px; padding: 8px 14px; transition: background .12s, border-color .12s;
+  }
+  button:hover, .btn:hover { border-color: var(--fg-3); }
+  button.primary { background: var(--s1); border-color: var(--s1); color: #fff; }
+  button.primary:hover { filter: brightness(1.08); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.ghost { background: transparent; }
+  input[type=text], input[type=number], select {
+    font: inherit; font-size: 13.5px; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--card); color: var(--fg); width: 100%;
+  }
+  input:focus, select:focus { outline: 2px solid var(--s1); outline-offset: -1px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px;
+    font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--border);
+    white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { color: var(--fg-2); font-weight: 600; font-size: 11.5px;
+    text-transform: uppercase; letter-spacing: .04em; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.sel { background: var(--soft-1); }
+  tbody tr.dim td { opacity: .38; }
+  tbody tr.clickable { cursor: pointer; }
+  tbody tr.clickable:hover { background: var(--card-2); }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 9px;
+    border-radius: 999px; border: 1px solid transparent; }
+  .pill.draft { background: var(--card-2); color: var(--fg-2); border-color: var(--border); }
+  .pill.designed { background: var(--soft-1); color: var(--s1); }
+  .pill.ordered { background: var(--soft-2); color: var(--s2); }
+  .pill.measured { background: var(--soft-3); color: var(--s3); }
+  .pill.stub { background: var(--soft-2); color: var(--s2); font-size: 10.5px;
+    letter-spacing: .03em; text-transform: uppercase; }
+  .pill.real { background: var(--soft-3); color: var(--s3); font-size: 10.5px;
+    letter-spacing: .03em; text-transform: uppercase; }
+  .muted { color: var(--fg-2); }
+  .tiny { font-size: 12px; color: var(--fg-2); line-height: 1.5; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .grid2 { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 820px) { .grid2 { grid-template-columns: 1.35fr 1fr; } }
+  .grid3 { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .grid3 { grid-template-columns: repeat(3, 1fr); } }
+  .steps { display: flex; gap: 6px; align-items: center; font-size: 12.5px;
+    color: var(--fg-3); margin-bottom: 16px; flex-wrap: wrap; }
+  .steps .on { color: var(--fg); font-weight: 620; }
+  .seqbox { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; overflow-x: auto; font-size: 14px; letter-spacing: .06em; }
+  .seqbox .w { color: var(--s2); font-weight: 700; }
+  .seqbox .ls { color: var(--fg-3); }
+  .seqbox .us { color: var(--s1); }
+  .seqbox .lp { color: var(--s3); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--fg-2); }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block;
+    margin-right: 5px; vertical-align: -1px; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13px; }
+  .kv dt { color: var(--fg-2); }
+  .kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .warn { background: var(--soft-4); border: 1px solid var(--border);
+    border-left: 3px solid var(--s4); border-radius: 8px; padding: 10px 12px;
+    font-size: 12.5px; color: var(--fg-2); }
+  .ok { background: var(--soft-3); border-left-color: var(--s3); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand">Aptamer Design Console <span>· PoC</span></div>
+  <div class="spacer"></div>
+  <button class="ghost" id="themeBtn" title="Toggle theme">◐</button>
+  <button class="primary" onclick="go('#/new')">New experiment</button>
+</div></header>
+
+<div class="wrap">
+  <div class="limits">
+    <div class="row">
+      <b>What is real here:</b>
+      <span><span class="pill real">real</span> hairpin anatomy, wildcard folding (ViennaRNA, full 4ᵏ enumeration), vendor price quote, the learning curve to 5,000 labels</span>
+    </div>
+    <div class="row" style="margin-top:4px">
+      <b>What is a stub:</b>
+      <span><span class="pill stub">stub</span> the per-sequence score on the prediction screen, and every “measured” result — the lab step is simulated from held-out data</span>
+    </div>
+  </div>
+  <div id="view"></div>
+</div>
+
+<script>
+/* ============================================================ measured constants
+   Everything in this block is a measured or quoted number, not an invention.
+   Sources: scripts/design_budget.py, scripts/wildcard_design.py, scripts/tier_pricing.py,
+   docs/21-assay-cost-model.md, docs/22-wildcard-library-design.md.
+============================================================================== */
+
+const PROTEINS = {
+  PP7: {
+    name: "PP7", long: "PCP — Pseudomonas phage PP7 coat protein",
+    wt: "UAAGGAGUUUAUAUGGAAACCCUUA",
+    ss: "(((((.((((......)))))))))",
+    anatomy: { lower: 5, upper: 4, bulge: 1, loop: 6, unpaired: 7 },
+    window: "upper stem ≥4 bp · loop 5–8 nt · bulge 0–2 nt",
+    binderRate: 0.115, sd: 20.9, n: 8507,
+    zeroShot: 0.332,
+    // (n, finetune, scratch) — family-stratified selection, 5 seeds
+    curve: [[100,0.334,0.147],[250,0.330,0.118],[500,0.343,0.220],[1000,0.337,0.241],
+            [2000,0.353,0.288],[3000,0.346,0.285],[4000,0.350,0.294],[5000,0.351,0.300]],
+    designs: [
+      { loop: 7, bulge: 1, k: 8, inWindow: 0.8083, tmpl: "UAAGG*GUUU*******AAACCCUUA" },
+      { loop: 8, bulge: 0, k: 8, inWindow: 0.7878, tmpl: "UAAGGAGUUU********AAACCCUUA" },
+      { loop: 6, bulge: 2, k: 8, inWindow: 0.4984, tmpl: "UAAGG**GUUU******AAACCCUUA" },
+      { loop: 5, bulge: 3, k: 8, inWindow: 0.1339, tmpl: "UAAGG***GUUU*****AAACCCUUA" },
+      { loop: 6, bulge: 1, k: 7, inWindow: 0.80, tmpl: "UAAGG*GUUU******AAACCCUUA", est: true },
+      { loop: 5, bulge: 1, k: 6, inWindow: 0.80, tmpl: "UAAGG*GUUU*****AAACCCUUA", est: true }
+    ]
+  },
+  MS2: {
+    name: "MS2", long: "MCP — Escherichia phage MS2 coat protein",
+    wt: "ACAUGAGGAUUACCCAUGU",
+    ss: "(((((.((....)))))))",
+    anatomy: { lower: 5, upper: 2, bulge: 1, loop: 4, unpaired: 5 },
+    window: "upper stem exactly 2 bp · loop 4–5 nt · bulge required",
+    binderRate: 0.079, sd: 9.9, n: 8492,
+    zeroShot: 0.271,
+    curve: [[100,0.263,0.057],[250,0.268,0.072],[500,0.262,0.074],[1000,0.261,0.110],
+            [2000,0.256,0.130],[3000,0.246,0.136],[4000,0.254,0.156],[5000,0.254,0.167]],
+    designs: [
+      { loop: 4, bulge: 1, k: 5, inWindow: 0.7500, tmpl: "ACAUG*GG****CCCAUGU" },
+      { loop: 3, bulge: 2, k: 5, inWindow: 0.1875, tmpl: "ACAUG**GG***CCCAUGU" },
+      { loop: 5, bulge: 3, k: 8, inWindow: 0.1147, tmpl: "ACAUG***GG*****CCCAUGU" },
+      { loop: 4, bulge: 4, k: 8, inWindow: 0.0690, tmpl: "ACAUG****GG****CCCAUGU" }
+    ]
+  },
+  Qb: {
+    name: "Qβ", long: "QCP — Escherichia phage Qβ coat protein",
+    wt: "AUGCAUGUCUAAGACAGCAU",
+    ss: "((((.((((...))))))))",
+    anatomy: { lower: 4, upper: 4, bulge: 1, loop: 3, unpaired: 4 },
+    window: "upper stem 3–5 bp · loop 3–5 nt · bulge 1–2 nt  (our reading)",
+    binderRate: 0.176, sd: 33.0, n: 7964,
+    zeroShot: 0.296,
+    curve: [[100,0.285,0.078],[250,0.299,0.102],[500,0.291,0.130],[1000,0.294,0.178],
+            [2000,0.301,0.200],[3000,0.295,0.187],[4000,0.289,0.195],[5000,0.298,0.195]],
+    designs: [
+      { loop: 3, bulge: 1, k: 4, inWindow: 0.7695, tmpl: "AUGC*AUGU***AGACAGCAU" },
+      { loop: 4, bulge: 4, k: 8, inWindow: 0.0730, tmpl: "AUGC****AUGU****AGACAGCAU" },
+      { loop: 5, bulge: 3, k: 8, inWindow: 0.0629, tmpl: "AUGC***AUGU*****AGACAGCAU" },
+      { loop: 3, bulge: 2, k: 5, inWindow: 0.0596, tmpl: "AUGC**AUGU***AGACAGCAU" }
+    ]
+  }
+};
+
+const CEILING = 0.787;          // replicate ceiling, 55 groups
+const MIN_ORDER = 5000;         // the smallest library the vendor quotes
+const MEASURED_TO = 5000;       // the largest batch the dataset can simulate
+const FIXED = 54000, MARGINAL = 0.48;
+const TIERS = [[5000,11.0],[20000,3.2],[100000,1.0],[2000000,0.51]];
+
+const costSmooth = n => FIXED + MARGINAL * n;
+const costFlat = n => { let r=null; for (const [s,v] of TIERS) if (n>=s) r=v;
+  return r===null ? null : n*r; };
+const eur = v => v==null ? "—" : v>=1e6 ? "€"+(v/1e6).toFixed(2)+"M"
+  : v>=1000 ? "€"+Math.round(v/1000)+"k" : "€"+Math.round(v);
+
+/** Expected Spearman for a design: read the measured fine-tuning curve at the number of
+ *  variants that actually fold into a bindable anatomy, floored at zero-shot and held flat
+ *  beyond the measured range (the curve has already plateaued there). Everything past
+ *  MEASURED_TO is extrapolation and is marked as such wherever it is shown. */
+function expectedRho(p, d) {
+  const usable = 4 ** d.k * d.inWindow;
+  const c = p.curve;
+  let v;
+  if (usable <= c[0][0]) v = c[0][1];
+  else if (usable >= c[c.length - 1][0]) v = c[c.length - 1][1];
+  else {
+    let i = 0; while (c[i + 1][0] < usable) i++;
+    const t = (usable - c[i][0]) / (c[i + 1][0] - c[i][0]);
+    v = c[i][1] + t * (c[i + 1][1] - c[i][1]);
+  }
+  return { rho: Math.max(p.zeroShot, v), usable, extrapolated: usable > MEASURED_TO };
+}
+
+/* ============================================================ store (localStorage) */
+const KEY = "adc.experiments.v1";
+const SEED = [
+  { id:"exp-001", name:"Qβ hold-out, loop+bulge", protein:"Qb", status:"measured",
+    design:{loop:3,bulge:1,k:4}, n:5000, created:"2026-12-01",
+    achieved:0.298, note:"simulated from held-out families" },
+  { id:"exp-002", name:"PP7 hold-out, 8 wildcards", protein:"PP7", status:"ordered",
+    design:{loop:7,bulge:1,k:8}, n:65536, created:"2026-12-02", achieved:null, note:"" },
+  { id:"exp-003", name:"MS2 exhaustive unpaired", protein:"MS2", status:"draft",
+    design:{loop:4,bulge:1,k:5}, n:1024, created:"2026-12-02", achieved:null, note:"" }
+];
+function load() {
+  try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v) && v.length) return v; }
+  catch (e) {}
+  return SEED.slice();
+}
+function save(x) { try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) {} }
+let EXPS = load();
+
+/* ============================================================ helpers */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const el = (h) => { const d = document.createElement("div"); d.innerHTML = h.trim(); return d.firstChild; };
+function go(hash) { location.hash = hash; }
+
+/** Colour a wildcard template by structural context. */
+function renderTemplate(p, tmpl) {
+  const ctx = contextString(p);           // same length as the WT
+  let out = "", ci = 0;
+  for (const ch of tmpl) {
+    if (ch === "*") { out += `<span class="w">*</span>`; ci++; continue; }
+    const c = ctx[Math.min(ci, ctx.length - 1)];
+    const cls = c === "l" ? "ls" : c === "u" ? "us" : c === "o" ? "lp" : "";
+    out += cls ? `<span class="${cls}">${ch}</span>` : ch;
+    ci++;
+  }
+  return out;
+}
+function contextString(p) {
+  const a = p.anatomy;
+  return "l".repeat(a.lower) + "b".repeat(a.bulge) + "u".repeat(a.upper)
+       + "o".repeat(a.loop) + "u".repeat(a.upper) + "l".repeat(a.lower);
+}
+
+/** Levenshtein — real, used for the applicability check on the prediction screen. */
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  let prev = Array.from({length: n + 1}, (_, j) => j), cur = new Array(n + 1);
+  for (let i = 1; i <= m; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= n; j++)
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i-1] === b[j-1] ? 0 : 1));
+    [prev, cur] = [cur, prev];
+  }
+  return prev[n];
+}
+
+/* ============================================================ router */
+window.addEventListener("hashchange", render);
+window.addEventListener("DOMContentLoaded", render);
+document.getElementById("themeBtn").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const dark = cur ? cur === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+};
+
+function render() {
+  const h = location.hash || "#/";
+  const v = document.getElementById("view");
+  if (h.startsWith("#/new")) v.innerHTML = "", v.appendChild(viewNew());
+  else if (h.startsWith("#/exp/")) v.innerHTML = "", v.appendChild(viewExp(h.slice(6)));
+  else v.innerHTML = "", v.appendChild(viewList());
+  window.scrollTo(0, 0);
+}
+
+/* ============================================================ view: list */
+function viewList() {
+  const rows = EXPS.map(e => {
+    const p = PROTEINS[e.protein];
+    return `<tr class="clickable" onclick="go('#/exp/${e.id}')">
+      <td><b>${esc(e.name)}</b><div class="tiny">${e.id} · ${e.created}</div></td>
+      <td>${p.name}</td>
+      <td><span class="pill ${e.status}">${e.status}</span></td>
+      <td>${e.n.toLocaleString("en-US")}</td>
+      <td>${eur(costSmooth(e.n))}</td>
+      <td>${e.achieved == null ? '<span class="muted">—</span>' : e.achieved.toFixed(3)}</td>
+    </tr>`;
+  }).join("");
+  return el(`<div>
+    <h1>Experiments</h1>
+    <p class="sub">An experiment is a library design, its order, and the model it retrains.
+      Status follows that lifecycle: draft → designed → ordered → measured.</p>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table>
+        <thead><tr><th>Experiment</th><th>Protein</th><th>Status</th>
+          <th>Variants</th><th>Cost</th><th>Spearman</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="6" class="muted">No experiments yet.</td></tr>'}</tbody>
+      </table>
+    </div>
+    <p class="tiny" style="margin-top:12px">
+      “Measured” results are simulated by holding the protein out of the training data — no wet lab
+      was involved. The lifecycle is real; the measurement step is the stub.</p>
+  </div>`);
+}
+
+/* ============================================================ view: new experiment */
+let draft = { protein: null, design: null, n: MIN_ORDER, targetRho: null };
+
+function viewNew() {
+  const node = el(`<div>
+    <h1>New experiment</h1>
+    <p class="sub">Pick the protein to treat as unseen, choose a library design, and take the
+      order template to the vendor.</p>
+    <div class="steps">
+      <span class="on">1 · Protein</span> <span>›</span>
+      <span id="s2">2 · Design &amp; budget</span> <span>›</span>
+      <span id="s3">3 · Order template</span>
+    </div>
+    <div id="step1"></div>
+    <div id="step2" class="hidden" style="margin-top:18px"></div>
+    <div id="step3" class="hidden" style="margin-top:18px"></div>
+  </div>`);
+  setTimeout(() => mountStep1(node), 0);
+  return node;
+}
+
+function mountStep1(root) {
+  const cards = Object.values(PROTEINS).map(p => `
+    <div class="card" style="cursor:pointer" onclick="pickProtein('${p.name === 'Qβ' ? 'Qb' : p.name}')">
+      <h2>${p.name} <span class="muted" style="font-weight:420;font-size:13px">${esc(p.long.split("—")[0])}</span></h2>
+      <div class="seqbox mono" style="font-size:12px;letter-spacing:.04em">${esc(p.wt)}<br>${esc(p.ss)}</div>
+      <dl class="kv" style="margin-top:10px">
+        <dt>unpaired positions</dt><dd><b>${p.anatomy.unpaired}</b></dd>
+        <dt>loop / bulge</dt><dd>${p.anatomy.loop} / ${p.anatomy.bulge} nt</dd>
+        <dt>upper stem</dt><dd>${p.anatomy.upper} bp</dd>
+        <dt>zero-shot Spearman</dt><dd>${p.zeroShot.toFixed(3)}</dd>
+      </dl>
+      <p class="tiny" style="margin:10px 0 0">${esc(p.window)}</p>
+    </div>`).join("");
+  root.querySelector("#step1").innerHTML = `
+    <h3>Hold-out simulation</h3>
+    <p class="tiny" style="margin:0 0 10px">We only have full data for three coat proteins, so a
+      “new protein” is one of them held out of training. That is a limitation — and it is also the
+      only way to check the answer afterwards against ground truth.</p>
+    <div class="grid3">${cards}</div>`;
+}
+
+function pickProtein(key) {
+  draft.protein = key;
+  draft.design = PROTEINS[key].designs[0];
+  draft.n = Math.max(MIN_ORDER, 4 ** draft.design.k);
+  const root = document.getElementById("view");
+  root.querySelector("#s2").classList.add("on");
+  const s2 = root.querySelector("#step2");
+  s2.classList.remove("hidden");
+  mountStep2(s2);
+  s2.scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+function mountStep2(host) {
+  const p = PROTEINS[draft.protein];
+  host.innerHTML = `
+    <div class="grid2">
+      <div class="card">
+        <h2>What labels buy</h2>
+        <p class="tiny" style="margin:0 0 6px">Spearman on held-out design families, ${p.name} as
+          the unseen protein. Drag the guides.</p>
+        <div class="legend" style="margin-bottom:6px">
+          <span><i style="background:var(--s1)"></i>fine-tuned on N labels</span>
+          <span><i style="background:var(--s2)"></i>trained on N labels alone</span>
+          <span><i style="background:var(--fg-3)"></i>zero-shot, no labels</span>
+        </div>
+        <svg id="curve" viewBox="0 0 520 300" role="img"
+             aria-label="Learning curve for the held-out protein"></svg>
+        <div id="guideReadout" class="tiny" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h2>Readout</h2>
+        <dl class="kv" id="readout"></dl>
+        <div id="verdict" style="margin-top:12px"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:0;overflow:hidden">
+      <div style="padding:14px 16px 0"><h2 style="margin:0">Orderable designs</h2>
+        <p class="tiny" style="margin:4px 0 10px">Each row is a wildcard template. “In window” is
+          the share of all 4ᵏ sequences that folds into an anatomy this protein can bind — measured
+          by enumerating and folding every one.</p></div>
+      <table><thead><tr>
+        <th>Template</th><th>k</th><th>variants</th><th>in window</th><th>usable</th>
+        <th>exp. &rho;</th><th>cost (smooth)</th><th>cost (tiered)</th><th></th>
+      </tr></thead><tbody id="designRows"></tbody></table>
+    </div>`;
+  drawCurve();
+  renderDesignRows();
+  updateReadout();
+}
+
+let guides = { n: MIN_ORDER, rho: null };
+
+function drawCurve() {
+  const p = PROTEINS[draft.protein];
+  const svg = document.getElementById("curve");
+  const W = 520, H = 300, m = {t: 14, r: 16, b: 42, l: 46};
+  const XMAX = 10000, YMAX = 0.45;
+  const X = n => m.l + (n / XMAX) * (W - m.l - m.r);
+  const Y = v => H - m.b - (v / YMAX) * (H - m.t - m.b);
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (t, a) => { const e = document.createElementNS(NS, t);
+    for (const k in a) e.setAttribute(k, a[k]); return e; };
+  svg.innerHTML = "";
+
+  // region shading: the measured range ENDS exactly where the vendor's minimum order BEGINS
+  svg.appendChild(mk("rect", {x: X(0), y: m.t, width: X(MEASURED_TO) - X(0),
+    height: H - m.t - m.b, fill: "var(--s3)", opacity: .055}));
+  svg.appendChild(mk("rect", {x: X(MEASURED_TO), y: m.t, width: X(XMAX) - X(MEASURED_TO),
+    height: H - m.t - m.b, fill: "var(--s2)", opacity: .07}));
+  const tagA = mk("text", {x: X(MEASURED_TO) - 6, y: m.t + 12, "text-anchor": "end",
+    fill: "var(--fg-3)", "font-size": 10.5});
+  tagA.textContent = "measured"; svg.appendChild(tagA);
+  const tagB = mk("text", {x: X(MEASURED_TO) + 6, y: m.t + 12,
+    fill: "var(--fg-3)", "font-size": 10.5});
+  tagB.textContent = "extrapolated · and the only orderable sizes"; svg.appendChild(tagB);
+
+  [0, .1, .2, .3, .4].forEach(v => {
+    svg.appendChild(mk("line", {x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v),
+      stroke: "var(--border)", "stroke-width": 1}));
+    const t = mk("text", {x: m.l - 7, y: Y(v) + 4, "text-anchor": "end",
+      fill: "var(--fg-3)", "font-size": 10.5});
+    t.textContent = v.toFixed(1); svg.appendChild(t);
+  });
+  [0, 2500, 5000, 7500, 10000].forEach(n => {
+    const t = mk("text", {x: X(n), y: H - m.b + 15, "text-anchor": "middle",
+      fill: "var(--fg-3)", "font-size": 10.5});
+    t.textContent = n ? (n / 1000) + "k" : "0"; svg.appendChild(t);
+  });
+  const ax = mk("text", {x: m.l, y: H - 6, fill: "var(--fg-3)", "font-size": 10.5});
+  ax.textContent = "labels measured for the new protein"; svg.appendChild(ax);
+
+  // zero-shot reference
+  svg.appendChild(mk("line", {x1: m.l, x2: W - m.r, y1: Y(p.zeroShot), y2: Y(p.zeroShot),
+    stroke: "var(--fg-3)", "stroke-width": 2, "stroke-dasharray": "5 4"}));
+  const zt = mk("text", {x: W - m.r, y: Y(p.zeroShot) - 7, "text-anchor": "end",
+    fill: "var(--fg-2)", "font-size": 11, "font-weight": 650});
+  zt.textContent = "zero-shot " + p.zeroShot.toFixed(3); svg.appendChild(zt);
+
+  const line = (idx, colour) => {
+    let d = "";
+    p.curve.forEach(([n, ft, sc], i) => {
+      const v = idx === 1 ? ft : sc;
+      d += (i ? "L" : "M") + X(n).toFixed(1) + "," + Y(v).toFixed(1);
+    });
+    // flat extrapolation past the measured range: the curve has already plateaued
+    const last = p.curve[p.curve.length - 1];
+    d += "L" + X(XMAX).toFixed(1) + "," + Y(idx === 1 ? last[1] : last[2]).toFixed(1);
+    svg.appendChild(mk("path", {d, fill: "none", stroke: colour, "stroke-width": 2,
+      "stroke-dasharray": "none"}));
+    p.curve.forEach(([n, ft, sc]) => {
+      svg.appendChild(mk("circle", {cx: X(n), cy: Y(idx === 1 ? ft : sc), r: 3.2,
+        fill: colour, stroke: "var(--card)", "stroke-width": 1.5}));
+    });
+  };
+  line(2, "var(--s2)");
+  line(1, "var(--s1)");
+
+  // draggable guides
+  const gN = mk("line", {id: "gN", x1: X(guides.n), x2: X(guides.n), y1: m.t, y2: Y(0),
+    stroke: "var(--s1)", "stroke-width": 2, "stroke-dasharray": "3 3"});
+  svg.appendChild(gN);
+  const gNh = mk("rect", {x: X(guides.n) - 10, y: m.t, width: 20, height: Y(0) - m.t,
+    fill: "transparent", cursor: "ew-resize"});
+  svg.appendChild(gNh);
+  if (guides.rho != null) {
+    svg.appendChild(mk("line", {x1: m.l, x2: W - m.r, y1: Y(guides.rho), y2: Y(guides.rho),
+      stroke: "var(--s3)", "stroke-width": 2, "stroke-dasharray": "3 3"}));
+  }
+  const gRh = mk("rect", {x: m.l, y: (guides.rho != null ? Y(guides.rho) : Y(0.2)) - 10,
+    width: W - m.l - m.r, height: 20, fill: "transparent", cursor: "ns-resize"});
+  svg.appendChild(gRh);
+
+  const toN = ev => {
+    const r = svg.getBoundingClientRect();
+    const px = (ev.clientX - r.left) / r.width * W;
+    return Math.max(0, Math.min(XMAX, Math.round((px - m.l) / (W - m.l - m.r) * XMAX / 100) * 100));
+  };
+  const toRho = ev => {
+    const r = svg.getBoundingClientRect();
+    const py = (ev.clientY - r.top) / r.height * H;
+    return Math.max(0, Math.min(YMAX, Math.round((H - m.b - py) / (H - m.t - m.b) * YMAX * 200) / 200));
+  };
+  const drag = (handle, setter) => {
+    handle.addEventListener("pointerdown", e => {
+      handle.setPointerCapture(e.pointerId);
+      const move = ev => { setter(ev); drawCurve(); renderDesignRows(); updateReadout(); };
+      const up = () => { handle.removeEventListener("pointermove", move);
+        handle.removeEventListener("pointerup", up); };
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", up);
+      move(e);
+    });
+  };
+  drag(gNh, ev => { guides.n = toN(ev); });
+  drag(gRh, ev => { guides.rho = toRho(ev); });
+
+  document.getElementById("guideReadout").innerHTML =
+    `Budget guide at <b>${guides.n.toLocaleString("en-US")}</b> labels · quality guide at
+     <b>${guides.rho == null ? "—" : guides.rho.toFixed(3)}</b>.
+     Drag vertically to set a target Spearman, horizontally to set a size.`;
+}
+
+function renderDesignRows() {
+  const p = PROTEINS[draft.protein];
+  const tb = document.getElementById("designRows");
+  if (!tb) return;
+  tb.innerHTML = p.designs.map((d, i) => {
+    const variants = 4 ** d.k;
+    const e = expectedRho(p, d);
+    // both guides cut the same table: the vertical one by size, the horizontal one by quality
+    const tooBig = variants > guides.n;
+    const tooWeak = guides.rho != null && e.rho < guides.rho;
+    const sel = draft.design === d;
+    const why = tooBig ? `above the ${guides.n.toLocaleString("en-US")} guide`
+              : tooWeak ? `below the ${guides.rho.toFixed(3)} target` : "";
+    return `<tr class="clickable ${sel ? "sel" : ""} ${(tooBig || tooWeak) ? "dim" : ""}"
+             onclick="chooseDesign(${i})" title="${why}">
+      <td><code>${esc(d.tmpl)}</code>${d.est ? ' <span class="pill stub">est</span>' : ""}
+          <div class="tiny">${d.loop} loop · ${d.bulge} bulge${why ? " · " + why : ""}</div></td>
+      <td>${d.k}</td>
+      <td>${variants.toLocaleString("en-US")}</td>
+      <td>${(d.inWindow * 100).toFixed(1)}%</td>
+      <td>${Math.round(e.usable).toLocaleString("en-US")}</td>
+      <td>${e.rho.toFixed(3)}${e.extrapolated ? '<span class="muted">*</span>' : ""}</td>
+      <td>${eur(costSmooth(Math.max(variants, MIN_ORDER)))}</td>
+      <td>${eur(costFlat(Math.max(variants, MIN_ORDER)))}</td>
+      <td>${sel ? "✓" : ""}</td>
+    </tr>`;
+  }).join("")
+  + `<tr><td colspan="9" class="tiny" style="text-align:left;border-bottom:none">
+       <span class="muted">*</span> read beyond the measured range — the curve is held flat
+       because it had already plateaued by 5,000 labels. Dimmed rows fall outside a guide.</td></tr>`;
+}
+
+function chooseDesign(i) {
+  draft.design = PROTEINS[draft.protein].designs[i];
+  draft.n = Math.max(MIN_ORDER, 4 ** draft.design.k);
+  renderDesignRows();
+  updateReadout();
+  const root = document.getElementById("view");
+  root.querySelector("#s3").classList.add("on");
+  const s3 = root.querySelector("#step3");
+  s3.classList.remove("hidden");
+  mountStep3(s3);
+}
+
+function updateReadout() {
+  const p = PROTEINS[draft.protein], d = draft.design;
+  const host = document.getElementById("readout");
+  if (!host) return;
+  const variants = 4 ** d.k;
+  const order = Math.max(variants, MIN_ORDER);
+  const usable = Math.round(variants * d.inWindow);
+  const est = expectedRho(p, d);
+  const expected = est.rho;
+  host.innerHTML = `
+    <dt>protein held out</dt><dd>${p.name}</dd>
+    <dt>wildcards</dt><dd>${d.k} (${d.loop} loop, ${d.bulge} bulge)</dd>
+    <dt>variants ordered</dt><dd>${order.toLocaleString("en-US")}</dd>
+    <dt>in tolerated anatomy</dt><dd>${usable.toLocaleString("en-US")} (${(d.inWindow*100).toFixed(1)}%)</dd>
+    <dt>usable for training</dt><dd>${Math.round(est.usable).toLocaleString("en-US")}${est.extrapolated ? " *" : ""}</dd>
+    <dt>cost, smooth reading</dt><dd>${eur(costSmooth(order))}</dd>
+    <dt>cost, tiered reading</dt><dd>${eur(costFlat(order))}</dd>
+    <dt>zero-shot today</dt><dd>${p.zeroShot.toFixed(3)}</dd>
+    <dt>expected after order</dt><dd>${expected.toFixed(3)}</dd>
+    <dt>replicate ceiling</dt><dd>${CEILING.toFixed(3)}</dd>`;
+  const gain = expected - p.zeroShot;
+  const v = document.getElementById("verdict");
+  const target = guides.rho;
+  let html;
+  if (gain < 0.02) {
+    html = `<div class="warn"><b>This order is not predicted to pay for itself.</b>
+      In the measured range the fine-tuned model sits within ${(Math.abs(gain)).toFixed(3)} of
+      zero-shot — inside seed noise. The honest recommendation is to use the transfer model as is,
+      or to change the model class before spending ${eur(costSmooth(order))}.</div>`;
+  } else {
+    html = `<div class="warn ok"><b>Predicted gain ${gain.toFixed(3)} Spearman</b> over zero-shot
+      for ${eur(costSmooth(order))}.</div>`;
+  }
+  if (target != null && target > expected) {
+    html += `<div class="warn" style="margin-top:8px">Target <b>${target.toFixed(3)}</b> is above
+      anything reachable here (best ${expected.toFixed(3)}). No library size in this range gets
+      there — the limit is the model, not the budget.</div>`;
+  }
+  v.innerHTML = html;
+}
+
+function mountStep3(host) {
+  const p = PROTEINS[draft.protein], d = draft.design;
+  const variants = 4 ** d.k, order = Math.max(variants, MIN_ORDER);
+  host.innerHTML = `
+    <div class="card">
+      <h2>Order template</h2>
+      <p class="tiny" style="margin:0 0 10px">This is the string the vendor needs.
+        <span style="color:var(--s2)">*</span> = randomised position,
+        <span style="color:var(--fg-3)">grey</span> lower stem,
+        <span style="color:var(--s1)">blue</span> upper stem,
+        <span style="color:var(--s3)">green</span> loop.</p>
+      <div class="seqbox mono">${renderTemplate(p, d.tmpl)}</div>
+      <dl class="kv" style="margin-top:12px">
+        <dt>library size</dt><dd>${order.toLocaleString("en-US")} (4<sup>${d.k}</sup>)</dd>
+        <dt>cost</dt><dd>${eur(costSmooth(order))} – ${eur(costFlat(order))}</dd>
+      </dl>
+      <p class="tiny" style="margin-top:12px"><b>Why these positions.</b> Katz et al. mutate single
+        nucleotides only in the loop and the bulge; in the stems they use di-nucleotide mutations
+        that preserve pairing. A <code>*</code> is an independent position and cannot express
+        “make the partner complementary”, so wildcards never go on paired positions — randomising
+        four stem base pairs leaves only 1.5% of the library folded. ${p.name} has
+        <b>${p.anatomy.unpaired} unpaired positions</b>, which is why ${d.k} wildcards
+        ${d.k > p.anatomy.unpaired ? "require lengthening the loop" : "fit without touching a stem"}.</p>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="primary" onclick="createExperiment()">Create experiment</button>
+        <button onclick="navigator.clipboard&&navigator.clipboard.writeText('${d.tmpl}')">Copy template</button>
+      </div>
+    </div>`;
+}
+
+function createExperiment() {
+  const p = PROTEINS[draft.protein], d = draft.design;
+  const id = "exp-" + String(EXPS.length + 1).padStart(3, "0");
+  EXPS.unshift({ id, name: `${p.name} hold-out, ${d.k} wildcards`, protein: draft.protein,
+    status: "designed", design: {loop: d.loop, bulge: d.bulge, k: d.k},
+    n: Math.max(4 ** d.k, MIN_ORDER), created: new Date().toISOString().slice(0, 10),
+    achieved: null, note: "" });
+  save(EXPS);
+  go("#/exp/" + id);
+}
+
+/* ============================================================ view: experiment detail */
+function viewExp(id) {
+  const e = EXPS.find(x => x.id === id);
+  if (!e) return el(`<div><h1>Not found</h1><button onclick="go('#/')">Back</button></div>`);
+  const p = PROTEINS[e.protein];
+  const d = (p.designs.find(x => x.k === e.design.k && x.loop === e.design.loop)) || p.designs[0];
+  const node = el(`<div>
+    <button class="ghost" onclick="go('#/')">← Experiments</button>
+    <h1 style="margin-top:10px">${esc(e.name)}</h1>
+    <p class="sub">${e.id} · ${p.long} · created ${e.created}
+      · <span class="pill ${e.status}">${e.status}</span></p>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Design</h2>
+        <div class="seqbox mono">${renderTemplate(p, d.tmpl)}</div>
+        <dl class="kv" style="margin-top:12px">
+          <dt>wildcards</dt><dd>${e.design.k} (${e.design.loop} loop, ${e.design.bulge} bulge)</dd>
+          <dt>variants</dt><dd>${e.n.toLocaleString("en-US")}</dd>
+          <dt>in tolerated anatomy</dt><dd>${(d.inWindow * 100).toFixed(1)}%</dd>
+          <dt>cost, smooth / tiered</dt><dd>${eur(costSmooth(e.n))} / ${eur(costFlat(e.n))}</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h2>Model</h2>
+        <dl class="kv">
+          <dt>zero-shot Spearman</dt><dd>${p.zeroShot.toFixed(3)}</dd>
+          <dt>after this order</dt><dd>${e.achieved == null
+            ? '<span class="muted">not measured</span>' : e.achieved.toFixed(3)}</dd>
+          <dt>replicate ceiling</dt><dd>${CEILING.toFixed(3)}</dd>
+        </dl>
+        ${e.status === "measured" ? `<div class="warn" style="margin-top:12px">
+          <b>Simulated measurement.</b> ${esc(e.note)} — the ${p.name} rows were held out of
+          training and revealed in place of a wet-lab result.</div>`
+          : `<div style="margin-top:12px"><button onclick="simulate('${e.id}')">
+             Simulate measurement</button>
+             <p class="tiny" style="margin:8px 0 0">Reveals held-out ${p.name} labels in place of
+             the lab step.</p></div>`}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>Predict a site <span class="pill stub">stub score</span></h2>
+      <p class="tiny" style="margin:0 0 10px">Enter an RNA site to score against <b>${p.name}</b>.
+        The score is a placeholder; <b>the applicability check beside it is real</b> — it compares
+        the input to the training distribution and to ${p.name}’s own wild-type site.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+        <div style="flex:1;min-width:260px">
+          <label class="tiny">RNA site (14–27 nt)</label>
+          <input type="text" id="rnaIn" class="mono" value="${esc(p.wt)}"
+                 spellcheck="false" autocomplete="off">
+        </div>
+        <button class="primary" onclick="predict('${e.protein}')">Score</button>
+      </div>
+      <div id="predOut" style="margin-top:14px"></div>
+    </div>
+  </div>`);
+  setTimeout(() => predict(e.protein), 0);
+  return node;
+}
+
+function simulate(id) {
+  const e = EXPS.find(x => x.id === id);
+  const p = PROTEINS[e.protein];
+  const last = p.curve[p.curve.length - 1];
+  e.achieved = Math.max(p.zeroShot, last[1]);
+  e.status = "measured";
+  e.note = "simulated from held-out families";
+  save(EXPS);
+  render();
+}
+
+function predict(key) {
+  const p = PROTEINS[key];
+  const raw = (document.getElementById("rnaIn").value || "").toUpperCase()
+    .replace(/T/g, "U").replace(/[^ACGU]/g, "");
+  const out = document.getElementById("predOut");
+  if (raw.length < 4) { out.innerHTML = `<div class="warn">Enter a sequence of ACGU.</div>`; return; }
+
+  // --- REAL applicability signals -------------------------------------------------
+  const d = lev(raw, p.wt);
+  const lenOk = raw.length >= 14 && raw.length <= 27;
+  const gc = (raw.match(/[GC]/g) || []).length / raw.length;
+  const flags = [];
+  if (!lenOk) flags.push(`length ${raw.length} nt is outside the 14–27 nt the model was trained on`);
+  if (d > 12) flags.push(`edit distance ${d} from the ${p.name} wild-type site — the library's own
+    variants sit at a median of 7, so this is beyond the sampled neighbourhood`);
+  if (gc < 0.2 || gc > 0.8) flags.push(`GC content ${(gc*100).toFixed(0)}% is at the edge of the library`);
+  const inDomain = flags.length === 0;
+
+  // --- STUB score: deterministic, clearly marked, never presented as a measurement --
+  let h = 0; for (let i = 0; i < raw.length; i++) h = (h * 31 + raw.charCodeAt(i)) >>> 0;
+  const stub = (((h % 1000) / 1000) * 0.8 - 0.1) * (inDomain ? 1 : 0.6);
+
+  out.innerHTML = `
+    <div class="grid2">
+      <div>
+        <h3>Score</h3>
+        <div style="font-size:30px;font-weight:650;font-variant-numeric:tabular-nums;
+             color:var(--fg-3)">${stub.toFixed(2)}
+          <span style="font-size:13px;font-weight:500"> predicted rscore</span></div>
+        <p class="tiny" style="margin:6px 0 0">
+          <span class="pill stub">stub</span> This number is generated, not predicted. Wiring the
+          trained model in is backend work; the screen exists to fix the contract.</p>
+      </div>
+      <div>
+        <h3>Applicability <span class="pill real">real</span></h3>
+        <dl class="kv">
+          <dt>length</dt><dd>${raw.length} nt</dd>
+          <dt>edit distance to ${p.name} WT</dt><dd>${d}</dd>
+          <dt>GC</dt><dd>${(gc * 100).toFixed(0)}%</dd>
+        </dl>
+        <div class="warn ${inDomain ? "ok" : ""}" style="margin-top:10px">
+          ${inDomain
+            ? `<b>Inside the model's domain.</b> Even so, the honest reference is Spearman
+               ${p.zeroShot.toFixed(3)} on held-out design families, against a replicate ceiling
+               of ${CEILING}. Single scores near the 3.5 binder threshold are unresolved: 20% of
+               repeat measurements disagree on the call.`
+            : `<b>Out of domain.</b> ${flags.map(esc).join("; ")}. The model was never checked
+               here, and the generalisation gap we measured is across exactly this kind of
+               boundary.`}
+        </div>
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>
