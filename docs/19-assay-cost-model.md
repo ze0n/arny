@@ -28,11 +28,40 @@ Multiply out and the shape is unmistakable:
 
 Least squares on all four points:
 
-> **total = 52 868 € + 0.4835 € × N**
+> **total ≈ 54 000 € + 0.48 € × N**
 
-The fit is near-exact — worst residual 2.3 % (at 20 000), and 0.0 % at 2 000 000. So the quote is
-a fixed setup charge plus a marginal per-variant cost, and the per-datapoint price is just
-`F/N + c` — a hyperbola flattening onto the 0.48 € floor.
+So the quote is a fixed setup charge plus a marginal per-variant cost, and the per-datapoint price
+is just `F/N + c` — a hyperbola flattening onto the 0.48 € floor.
+
+### Is it actually linear?
+
+Yes, as far as four points can say, and more strongly than parameter-counting suggests. The
+obvious alternative with the *same* two parameters, a power law `total = a·N^b`, misses by up to
+**68 %** (and a log-linear price model by 343 %, predicting a negative price at 2 M). So the linear
+fit is not an artefact of having two knobs.
+
+Better still, **exact linearity is consistent with the quote's own rounding.** Treating each
+quoted price as rounded to the digits given (11 → [10.5, 11.5], 1.0 → [0.95, 1.05], …), a single
+straight line passes through all four intervals. The ranges that do so:
+
+| parameter | consistent range |
+|---|---|
+| fixed setup | **53 200 – 55 100 €** |
+| marginal, per variant | **0.477 – 0.488 €** |
+
+An earlier version of this file read the alternating residual signs as slight curvature. That was
+wrong: the residuals are smaller than the rounding of the quoted prices, so there is nothing to
+explain.
+
+**What the four points cannot tell us.** Two things, and both matter:
+
+1. **Behaviour below 5 000.** Extrapolating the line to N = 500 gives 106 € per datapoint, and
+   nothing in the data supports that. Vendors have *minimum orders*, not continuing hyperbolas. The
+   claim "there is no 96-variant product" below rests on the quoted minimum of 5 000, **not** on
+   this extrapolation.
+2. **Smooth versus banded.** Real quotes are often tiered — a setup fee plus a rate that itself
+   steps down at volume breakpoints. Four points cannot resolve a kink. The fitted `c` is then an
+   average rate over the range, not a true per-variant price.
 
 Incremental buys, taking 5 000 as the base:
 
@@ -43,7 +72,7 @@ Incremental buys, taking 5 000 as the base:
 | 2 000 000 | +1 995 000 | +964 667 € | 400× the data for 18.5× the money |
 
 For reference, the Katz library we are modelling is 9 850 sites, which on this quote is
-**≈ 57 600 € and 5.85 € per datapoint** for one protein.
+**≈ 58 700 € and 5.96 € per datapoint** for one protein (using 54 000 € + 0.48 €/variant).
 
 ## What this changes for the project
 

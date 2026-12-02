@@ -99,9 +99,11 @@
   <p class="sub">One protein × N RNA variants. Vendor quote, four points, 2026-12-02.</p>
   <div class="box">
     <div class="hero-label">Vendor quote, fitted structure</div>
-    <div class="hero-eq">bill = <span class="v">€52,900</span> + <span class="v">€0.48</span> × N</div>
-    <div class="hero-note">Least squares over all four quoted points: worst residual 2.3%, and
-      0.0% at 2M. One protein × N RNA variants.</div>
+    <div class="hero-eq">bill &#8776; <span class="v">€54,000</span> + <span class="v">€0.48</span> × N</div>
+    <div class="hero-note">One protein × N RNA variants. A single straight line passes through
+      all four quoted prices once their rounding is allowed for; the consistent ranges are
+      €53,200–55,100 fixed and €0.477–0.488 per variant. A power law with the same two parameters
+      misses by up to 68%, so the linear structure is not an artefact of the fit.</div>
   </div>
 
   <div class="grid">
@@ -138,7 +140,7 @@
 </div>
 <div class="tip" id="tip"></div>
 <script>
-const F = 52868, C = 0.4835;
+const F = 54000, C = 0.48;
 const D = [
   {n: 5000, per: 11.0, label: "5k"},
   {n: 20000, per: 3.2, label: "20k"},
