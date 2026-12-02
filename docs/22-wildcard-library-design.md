@@ -85,7 +85,7 @@ Sized to each protein's own capacity, the complete unpaired space is tiny:
 | **total** | | **66,816** | |
 
 That is **+1,280 variants, 2 % over the 65,536 already ordered** — about **€620** at the quoted
-marginal rate of €0.4835 (see [19-assay-cost-model.md](19-assay-cost-model.md)). For that, MS2's
+marginal rate of €0.4835 (see [21-assay-cost-model.md](21-assay-cost-model.md)). For that, MS2's
 and Qβ's unpaired sequence space is enumerated *exhaustively* rather than sampled, which is the
 thing a one-protein PP7 library cannot give at any size: the orthogonality map needs all three.
 

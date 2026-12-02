@@ -30,7 +30,7 @@ Nothing here invents a number that we have measured. The data baked into the pag
 | hairpin anatomy of the three wild types | `src/arny/anatomy.py`, validated against the published table |
 | wildcard templates and "in window" fractions | `scripts/wildcard_design.py` — full 4ᵏ enumeration, folded with ViennaRNA |
 | learning curves, three arms | `scripts/design_budget.py`, 5 seeds, held-out design families |
-| cost, both readings | `scripts/tier_pricing.py`, `docs/19-assay-cost-model.md` |
+| cost, both readings | `scripts/tier_pricing.py`, `docs/21-assay-cost-model.md` |
 | replicate ceiling 0.787 | 55 replicate groups |
 
 Stubbed, and labelled as such on screen:
