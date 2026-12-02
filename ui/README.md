@@ -30,6 +30,7 @@ Nothing here invents a number that we have measured. The data baked into the pag
 | hairpin anatomy of the three wild types | `src/arny/anatomy.py`, validated against the published table |
 | wildcard templates and "in window" fractions | `scripts/wildcard_design.py` — full 4ᵏ enumeration, folded with ViennaRNA |
 | learning curves, three arms | `scripts/design_budget.py`, 5 seeds, held-out design families |
+| anatomy cells per design, and how concentrated | `scripts/design_diversity.py` — same 4ᵏ enumeration, folded, counted |
 | cost, both readings | `scripts/tier_pricing.py`, `docs/21-assay-cost-model.md` |
 | replicate ceiling 0.787 | 55 replicate groups |
 
@@ -43,6 +44,30 @@ The **applicability check** beside the score is real: length against the trained
 distance to that protein's wild-type site, GC content. That pairing is deliberate. The measured
 generalisation gap is largest across exactly these boundaries, so a bare score with no domain
 signal would be the one genuinely misleading thing this page could do.
+
+## Why the ρ column says "ceiling"
+
+The learning curve was measured by drawing labels from the existing library: 48 design families,
+112 anatomy cells. A wildcard library sits on **one** backbone with k randomised positions.
+Enumerating and folding all 4ᵏ shows how little that spans:
+
+| design | variants | in-window cells | behaves like |
+|---|---:|---:|---:|
+| PP7 loop\*7 + bulge\*1 | 65,536 | 10 | **2.89** |
+| PP7 loop\*8 | 65,536 | 10 | 1.78 |
+| MS2 loop\*4 + bulge\*1 | 1,024 | 1 | **1.00** |
+| Qβ loop\*3 + bulge\*1 | 256 | 3 | 2.58 |
+
+"Behaves like" is the inverse Simpson index over the in-window cells — the count after
+concentration is taken into account, since half the PP7 library lands in a single cell.
+
+So reading the curve at a design's variant count treats 65,536 near-identical sequences as
+65,536 diverse labels. The curve measured on a diverse sample bounds a less diverse one of the
+same size from above, so the page reports **a ceiling, never a prediction**, prints the effective
+cell count beside it, and warns outright when a design behaves like fewer than three cells.
+
+This also retired two numbers: the `6+1` and `5+1` PP7 designs previously carried an estimated
+80% in-window figure. Measured, both are 62.1%.
 
 ## The result the UI is built around
 

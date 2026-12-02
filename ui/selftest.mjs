@@ -45,6 +45,8 @@ globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.location = { hash: "#/" };
 globalThis.matchMedia = () => ({ matches: false });
 
+const SRC = m[1];
+let scope2;
 const scope = {};
 new Function("scope", m[1] + `
   scope.PROTEINS = PROTEINS; scope.costSmooth = costSmooth; scope.costFlat = costFlat;
@@ -87,11 +89,41 @@ for (const key of Object.keys(PROTEINS)) {
     const e = expectedRho(p, d);
     ok(e.rho >= p.zeroShot - 1e-9, `${tag}: never shown below zero-shot`);
     ok(e.rho <= 0.45, `${tag}: expected rho stays inside the measured range`);
+    ok(Number.isFinite(d.cells) && d.cells >= 1, `${tag}: anatomy cells measured`);
+    ok(d.effCells >= 1 && d.effCells <= d.cells + 1e-9,
+       `${tag}: effective cells lie between 1 and the cells actually hit`);
+    ok(d.topShare > 0 && d.topShare <= 1, `${tag}: top-cell share is a fraction`);
+    // the whole point of the diversity column: a wildcard library is nothing like the
+    // 112-cell library the curve was measured on, and the page must not imply otherwise
+    ok(d.effCells < 20, `${tag}: a single-backbone library cannot rival the measured library`);
     ok(e.rho < scope.CEILING, `${tag}: expected rho stays under the replicate ceiling`);
   }
   // the curve must be monotone in n for the scratch arm, which is the one that really learns
   const scratch = p.curve.map(r => r[2]);
   ok(scratch[scratch.length - 1] > scratch[0], `${key}: the scratch arm improves with labels`);
+}
+
+// --- the render functions must survive being called, not just the constants ----------------
+// The table grew to eleven columns and a diversity cell; a template-string typo there would
+// never show up in a constants-only test.
+scope2 = {};
+try {
+  new Function("scope", SRC + `
+    scope.pickProtein = pickProtein; scope.chooseDesign = chooseDesign;
+    scope.renderDesignRows = renderDesignRows; scope.updateReadout = updateReadout;
+    scope.viewList = viewList; scope.viewNew = viewNew; scope.predict = predict;
+  `)(scope2);
+  scope2.viewList();
+  scope2.viewNew();
+  scope2.pickProtein("PP7");
+  for (let i = 0; i < PROTEINS.PP7.designs.length; i++) scope2.chooseDesign(i);
+  scope2.renderDesignRows();
+  scope2.updateReadout();
+  scope2.predict("PP7");
+  console.log("  render pass: every view and every PP7 design rendered without throwing");
+} catch (e) {
+  console.log("  FAIL  render threw: " + e.message);
+  failed++;
 }
 
 // --- the headline the UI is built around --------------------------------------------------------
