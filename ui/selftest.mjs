@@ -27,7 +27,7 @@ if (!m) {
 const stub = new Proxy({}, {
   get: (_t, k) => {
     if (k === "innerHTML" || k === "value") return "";
-    if (k === "classList") return { add() {}, remove() {} };
+    if (k === "classList") return { add() {}, remove() {}, toggle() {} };
     if (k === "style") return {};
     if (k === "firstChild") return stub;
     if (k === "getBoundingClientRect") return () => ({ left: 0, top: 0, width: 520, height: 300 });

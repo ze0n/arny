@@ -113,9 +113,67 @@
   @media (min-width: 820px) { .grid2 { grid-template-columns: 1.35fr 1fr; } }
   .grid3 { display: grid; gap: 12px; grid-template-columns: 1fr; }
   @media (min-width: 720px) { .grid3 { grid-template-columns: repeat(3, 1fr); } }
-  .steps { display: flex; gap: 6px; align-items: center; font-size: 12.5px;
-    color: var(--fg-3); margin-bottom: 16px; flex-wrap: wrap; }
-  .steps .on { color: var(--fg); font-weight: 620; }
+  /* ---- the wizard: four stages across the top, one panel at a time ---- */
+  .stepper { display: flex; list-style: none; margin: 0 0 24px; padding: 0; }
+  .step { flex: 1; display: flex; align-items: center; gap: 10px; font-size: 14px;
+    font-weight: 560; color: var(--fg-3); }
+  .step:not(:last-child)::after { content: ""; flex: 1; height: 2px; margin-left: 10px;
+    background: var(--border); border-radius: 2px; }
+  .step.on, .step.done { color: var(--fg); }
+  .step.done::after { background: var(--s1); }
+  .step.done { cursor: pointer; }
+  .step .dot { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid;
+    place-items: center; font-size: 13px; font-weight: 680; background: var(--card);
+    border: 2px solid var(--border); color: var(--fg-3); }
+  .step.on .dot { background: var(--s1); border-color: var(--s1); color: #fff; }
+  .step.done .dot { background: var(--soft-1); border-color: var(--s1); color: var(--s1); }
+  .step .lbl { white-space: nowrap; }
+  @media (max-width: 680px) { .step .lbl { display: none; } }
+  .wizfoot { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px;
+    margin-top: 26px; padding: 14px 0 10px;
+    background: linear-gradient(to top, var(--bg) 72%, transparent); }
+  button.big { font-size: 15px; padding: 12px 22px; }
+
+  /* ---- one headline per screen, then numbers; prose lives in a disclosure ---- */
+  h2.stage-h { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; margin: 0 0 6px; }
+  p.lead { font-size: 14.5px; color: var(--fg-2); margin: 0 0 20px; max-width: 64ch; }
+  .stats { display: grid; gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+  .stat { background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 14px; }
+  .stat b { display: block; font-size: 24px; font-weight: 660; line-height: 1.2;
+    letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .stat span { display: block; margin-top: 3px; font-size: 12.5px; color: var(--fg-2); }
+  .stat.hero b { font-size: 32px; }
+  .pick { display: block; width: 100%; text-align: left; font: inherit; color: inherit;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; cursor: pointer; }
+  .pick:hover { border-color: var(--s1); }
+  .pick.on { border-color: var(--s1); box-shadow: 0 0 0 2px var(--soft-1); }
+  .pick-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px;
+    font-size: 20px; font-weight: 660; letter-spacing: -0.01em; }
+  .pick-h span { font-size: 12.5px; font-weight: 500; color: var(--fg-2); }
+  .pick .stats { margin-top: 12px; }
+  .pick .stat { background: var(--card-2); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .chip { font-size: 13px; padding: 5px 12px; border-radius: 999px; color: var(--fg-2);
+    background: var(--card-2); border: 1px solid var(--border); }
+  .chip b { color: var(--fg); font-variant-numeric: tabular-nums; }
+  details.note { margin-top: 16px; border: 1px solid var(--border);
+    border-radius: var(--radius); background: var(--card-2); }
+  details.note > summary { display: flex; align-items: center; gap: 9px; cursor: pointer;
+    padding: 11px 14px; font-size: 13px; font-weight: 580; color: var(--fg-2);
+    list-style: none; }
+  details.note > summary::-webkit-details-marker { display: none; }
+  details.note > summary::before { content: "?"; flex: none; width: 17px; height: 17px;
+    border-radius: 50%; background: var(--border); color: var(--fg-2); font-size: 11px;
+    font-weight: 700; display: grid; place-items: center; }
+  details.note[open] > summary { color: var(--fg); border-bottom: 1px solid var(--border); }
+  details.note .body { padding: 13px 14px; font-size: 13.5px; line-height: 1.6;
+    color: var(--fg-2); }
+  details.note .body p { margin: 0 0 10px; }
+  details.note .body > :last-child { margin-bottom: 0; }
+  details.note .body b { color: var(--fg); }
   .seqbox { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
     padding: 12px; overflow-x: auto; font-size: 14px; letter-spacing: .06em; }
   .seqbox .w { color: var(--s2); font-weight: 700; }
@@ -133,27 +191,58 @@
     font-size: 12.5px; color: var(--fg-2); }
   .ok { background: var(--soft-3); border-left-color: var(--s3); }
   .hidden { display: none !important; }
+
+  body { font-size:16px; }
+  h1 { font-size:32px; margin-bottom:12px; }
+  h2 { font-size:20px; }
+  .tiny, p.sub, .limits, .lead, p.lead, .kv, table, button, .stat span, details.note > summary, details.note .body { font-size:16px; }
+  .stepper { gap:12px; overflow-x:auto; }
+  .step { padding:16px; min-width:155px; justify-content:center; }
+  .step.on { border-color:var(--s1); background:var(--soft-1); }
+  .step:not(:last-child)::after { display:none; }
+  .pick { padding:24px; }
+  .pick p { color:var(--fg-2); }
+  .wizard .card { padding:24px; }
+  .wizard .warn { font-size:16px; }
+  .wizard .kv { margin-top:24px; }
+
+  :root { --radius:22px; --s1:#6355df; --soft-1:#eeebff; }
+  body { max-width:480px; margin:auto; min-height:100dvh; border-inline:1px solid var(--border); }
+  header { position:static; margin-bottom:24px; padding:20px 0 0; border:0; }
+  .bar { padding:0 24px; }
+  .brand { font-size:24px; } .brand span { font-size:14px; }
+  .wrap { padding:0 24px 110px; }
+  h1 { font-size:34px; line-height:1.15; letter-spacing:-1px; margin-bottom:20px; }
+  .lead { line-height:1.6; } .eyebrow { letter-spacing:2px; font-size:12px; color:var(--s1); font-weight:700; }
+  .hero-card { padding:28px; border-radius:28px; background:var(--soft-1); margin-top:28px; }
+  .hero-card button { width:100%; margin-top:16px; }
+  .molecule { text-align:center; font-size:36px; line-height:1; color:var(--s1); padding:10px 0 26px; }
+  button, .btn { min-height:48px; border-radius:14px; }
+  input[type=text],input[type=number] { min-height:54px; margin-top:8px; border-radius:14px; }
+  input[type=range] { height:40px; accent-color:var(--s1); }
+  .grid2,.grid3 { grid-template-columns:1fr; gap:16px; }
+  .stepper { gap:6px; margin-bottom:28px; } .step { min-width:0; padding:12px 4px; font-size:13px; }
+  .stats { grid-template-columns:1fr 1fr; } .stats .stat:first-child { grid-column:1/-1; }
+  .stat { border:0; background:var(--soft-1); padding:18px; } .stat.hero b { font-size:26px; }
+  .stat span { font-size:14px; }
+  .pick { padding:20px; } .pick-h { font-size:22px; }
+  .wizfoot { position:static; flex-wrap:wrap; background:none; } .wizfoot .primary { flex:1; }
+  .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:min(100%,480px); display:flex; gap:8px; padding:12px 20px max(12px,env(safe-area-inset-bottom)); background:var(--card); border-top:1px solid var(--border); z-index:30; }
+  .bottom-nav button { flex:1; border:0; background:transparent; color:var(--s1); }
+  .kv { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .kv dd { overflow-wrap:anywhere; }
+  .seqbox { font-size:14px; } label { display:block; }
+  @media(min-width:520px) { body { box-shadow:0 0 80px #0000000a; } }
 </style>
 </head>
 <body>
 <header><div class="bar">
-  <div class="brand">Aptamer Design Console <span>· PoC</span></div>
+  <div class="brand">Arny <span>· prototype</span></div>
   <div class="spacer"></div>
   <button class="ghost" id="themeBtn" title="Toggle theme">◐</button>
-  <button class="primary" onclick="go('#/new')">New experiment</button>
+  
 </div></header>
 
 <div class="wrap">
-  <div class="limits">
-    <div class="row">
-      <b>What is real here:</b>
-      <span><span class="pill real">real</span> hairpin anatomy, wildcard folding (ViennaRNA, full 4ᵏ enumeration), vendor price quote, the learning curve to 5,000 labels</span>
-    </div>
-    <div class="row" style="margin-top:4px">
-      <b>What is a stub:</b>
-      <span><span class="pill stub">stub</span> the per-sequence score on the prediction screen, and every “measured” result — the lab step is simulated from held-out data</span>
-    </div>
-  </div>
   <div id="view"></div>
 </div>
 
@@ -334,6 +423,7 @@ function render() {
   const h = location.hash || "#/";
   const v = document.getElementById("view");
   if (h.startsWith("#/new")) v.innerHTML = "", v.appendChild(viewNew());
+  else if (h.startsWith("#/predict")) v.innerHTML = "", v.appendChild(viewPredict());
   else if (h.startsWith("#/exp/")) v.innerHTML = "", v.appendChild(viewExp(h.slice(6)));
   else v.innerHTML = "", v.appendChild(viewList());
   window.scrollTo(0, 0);
@@ -341,122 +431,86 @@ function render() {
 
 /* ============================================================ view: list */
 function viewList() {
-  const rows = EXPS.map(e => {
-    const p = PROTEINS[e.protein];
-    return `<tr class="clickable" onclick="go('#/exp/${e.id}')">
-      <td><b>${esc(e.name)}</b><div class="tiny">${e.id} · ${e.created}</div></td>
-      <td>${p.name}</td>
-      <td><span class="pill ${e.status}">${e.status}</span></td>
-      <td>${e.n.toLocaleString("en-US")}</td>
-      <td>${eur(costSmooth(e.n))}</td>
-      <td>${e.achieved == null ? '<span class="muted">—</span>' : e.achieved.toFixed(3)}</td>
-    </tr>`;
-  }).join("");
-  return el(`<div>
-    <h1>Experiments</h1>
-    <p class="sub">An experiment is a library design, its order, and the model it retrains.
-      Status follows that lifecycle: draft → designed → ordered → measured.</p>
-    <div class="card" style="padding:0;overflow:hidden">
-      <table>
-        <thead><tr><th>Experiment</th><th>Protein</th><th>Status</th>
-          <th>Variants</th><th>Cost</th><th>Spearman</th></tr></thead>
-        <tbody>${rows || '<tr><td colspan="6" class="muted">No experiments yet.</td></tr>'}</tbody>
-      </table>
-    </div>
-    <p class="tiny" style="margin-top:12px">
-      “Measured” results are simulated by holding the protein out of the training data — no wet lab
-      was involved. The lifecycle is real; the measurement step is the stub.</p>
-  </div>`);
+  return el(`<div class="home"><p class="eyebrow">RNA × PROTEIN</p><h1>Find your next<br>binding match.</h1><p class="lead">Design a library. Improve your model. Try a sequence.</p>
+    <div class="hero-card"><div class="molecule" aria-hidden="true">◉ ─ ◉<br>╲ &nbsp; ╱<br>◉</div><h2>Start with a protein</h2><p>Turn your budget into a library.</p><button class="primary" onclick="go('#/new')">Create experiment →</button></div>
+    <button class="pick" style="margin-top:16px" onclick="go('#/predict')"><span class="pick-h">Try a prediction ↗</span><span>One protein. One RNA sequence.</span></button>
+    <h2 style="margin-top:32px">Your experiments</h2><div class="cards">${EXPS.map(e=>`<button class="pick" onclick="go('#/exp/${e.id}')"><span class="pick-h">${esc(e.name)}</span><span>${esc(e.status)} · ${e.n.toLocaleString('en-US')} variants</span></button>`).join('') || '<p>Your first experiment starts here.</p>'}</div></div>`);
 }
 
 /* ============================================================ view: new experiment */
 let draft = { protein: null, design: null, n: MIN_ORDER, targetRho: null };
 
 function viewNew() {
-  const node = el(`<div>
-    <h1>New experiment</h1>
-    <p class="sub">Pick the protein to treat as unseen, choose a library design, and take the
-      order template to the vendor.</p>
-    <div class="steps">
-      <span class="on">1 · Protein</span> <span>›</span>
-      <span id="s2">2 · Design &amp; budget</span> <span>›</span>
-      <span id="s3">3 · Order template</span>
-    </div>
-    <div id="step1"></div>
-    <div id="step2" class="hidden" style="margin-top:18px"></div>
-    <div id="step3" class="hidden" style="margin-top:18px"></div>
+  draft = { protein: null, design: null, n: MIN_ORDER, targetRho: null };
+  guides = { n: MIN_ORDER, rho: null };
+  const node = el(`<div class="wizard">
+    <h1>Build your library</h1>
+    <nav class="stepper" aria-label="Experiment stages">
+      <button id="s1" class="step on" onclick="showStage(1)">1. Protein</button>
+      <button id="s2" class="step" disabled onclick="showStage(2)">2. Budget</button>
+      <button id="s3" class="step" disabled onclick="showStage(3)">3. Review</button>
+    </nav>
+    <section id="step1"></section><section id="step2" class="hidden"></section>
+    <section id="step3" class="hidden"></section>
   </div>`);
   setTimeout(() => mountStep1(node), 0);
   return node;
 }
-
-function mountStep1(root) {
-  const cards = Object.values(PROTEINS).map(p => `
-    <div class="card" style="cursor:pointer" onclick="pickProtein('${p.name === 'Qβ' ? 'Qb' : p.name}')">
-      <h2>${p.name} <span class="muted" style="font-weight:420;font-size:13px">${esc(p.long.split("—")[0])}</span></h2>
-      <div class="seqbox mono" style="font-size:12px;letter-spacing:.04em">${esc(p.wt)}<br>${esc(p.ss)}</div>
-      <dl class="kv" style="margin-top:10px">
-        <dt>unpaired positions</dt><dd><b>${p.anatomy.unpaired}</b></dd>
-        <dt>loop / bulge</dt><dd>${p.anatomy.loop} / ${p.anatomy.bulge} nt</dd>
-        <dt>upper stem</dt><dd>${p.anatomy.upper} bp</dd>
-        <dt>zero-shot Spearman</dt><dd>${p.zeroShot.toFixed(3)}</dd>
-      </dl>
-      <p class="tiny" style="margin:10px 0 0">${esc(p.window)}</p>
-    </div>`).join("");
-  root.querySelector("#step1").innerHTML = `
-    <h3>Hold-out simulation</h3>
-    <p class="tiny" style="margin:0 0 10px">We only have full data for three coat proteins, so a
-      “new protein” is one of them held out of training. That is a limitation — and it is also the
-      only way to check the answer afterwards against ground truth.</p>
-    <div class="grid3">${cards}</div>`;
+function showStage(stage) {
+  if (stage > 1 && !draft.protein) return;
+  if (stage === 2) mountStep2(document.getElementById("step2"));
+  if (stage === 3) mountStep3(document.getElementById("step3"));
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById("step" + i).classList.toggle("hidden", i !== stage);
+    const button = document.getElementById("s" + i);
+    button.classList.toggle("on", i === stage);
+    button.disabled = i > 1 && !draft.protein;
+    button.setAttribute("aria-current", i === stage ? "step" : "false");
+  }
+  window.scrollTo({top: 0, behavior: "smooth"});
 }
 
+function mountStep1(root) {
+  root.querySelector("#step1").innerHTML = `<h2 class="stage-h">Which protein?</h2>
+    <p class="lead">Select a protein to explore a library design.</p>
+    <div class="grid3">${Object.entries(PROTEINS).map(([key,p]) => `
+      <button class="pick" onclick="pickProtein('${key}')">
+        <span class="pick-h">${p.name}</span><p>${esc(p.long.split("—")[0])}</p>
+        <div class="stat"><b>${p.zeroShot.toFixed(3)}</b><span>Current model score</span></div>
+        <p>Choose ${p.name} →</p>
+      </button>`).join("")}</div>
+    <p class="lead" style="margin-top:24px">Or start with your own protein:</p><label>Protein name<input id="customProtein" type="text" placeholder="Enter a protein name"></label><button style="margin-top:12px" onclick="startCustom()">Continue →</button>`;
+}
+function startCustom() {
+  const name = document.getElementById('customProtein').value.trim();
+  if (!name) return;
+  pickProtein('MS2'); draft.customName = name;
+  showStage(2);
+}
 function pickProtein(key) {
+  draft.customName = null;
   draft.protein = key;
   draft.design = PROTEINS[key].designs[0];
   draft.n = Math.max(MIN_ORDER, 4 ** draft.design.k);
-  const root = document.getElementById("view");
-  root.querySelector("#s2").classList.add("on");
-  const s2 = root.querySelector("#step2");
-  s2.classList.remove("hidden");
-  mountStep2(s2);
-  s2.scrollIntoView({behavior: "smooth", block: "start"});
+  showStage(2);
 }
 
 function mountStep2(host) {
   const p = PROTEINS[draft.protein];
   host.innerHTML = `
-    <div class="grid2">
-      <div class="card">
-        <h2>What labels buy</h2>
-        <p class="tiny" style="margin:0 0 6px">Spearman on held-out design families, ${p.name} as
-          the unseen protein. Drag the guides.</p>
-        <div class="legend" style="margin-bottom:6px">
-          <span><i style="background:var(--s1)"></i>fine-tuned on N labels</span>
-          <span><i style="background:var(--s2)"></i>trained on N labels alone</span>
-          <span><i style="background:var(--fg-3)"></i>zero-shot, no labels</span>
-        </div>
-        <svg id="curve" viewBox="0 0 520 300" role="img"
-             aria-label="Learning curve for the held-out protein"></svg>
-        <div id="guideReadout" class="tiny" style="margin-top:8px"></div>
-      </div>
-      <div class="card">
-        <h2>Readout</h2>
-        <dl class="kv" id="readout"></dl>
-        <div id="verdict" style="margin-top:12px"></div>
-      </div>
-    </div>
-    <div class="card" style="margin-top:12px;padding:0;overflow:hidden">
-      <div style="padding:14px 16px 0"><h2 style="margin:0">Orderable designs</h2>
-        <p class="tiny" style="margin:4px 0 10px">Each row is a wildcard template. “In window” is
-          the share of all 4ᵏ sequences that folds into an anatomy this protein can bind — measured
-          by enumerating and folding every one.</p></div>
-      <table><thead><tr>
-        <th>Template</th><th>k</th><th>variants</th><th>in window</th><th>usable</th>
-        <th>cells</th><th>behaves&nbsp;like</th><th>&rho; ceiling</th>
-        <th>cost (smooth)</th><th>cost (tiered)</th><th></th>
-      </tr></thead><tbody id="designRows"></tbody></table>
-    </div>`;
+    <h2 class="stage-h">Your budget. Your goal.</h2>
+    <p class="lead">${esc(draft.customName || p.name)} · Adjust either control.</p>
+    ${draft.customName ? '<p class="lead">POC preview using MS2 reference estimates.</p>' : ''}
+    <div class="grid2 card"><label>Budget (€)<input id="budgetInput" type="number" min="0" value="${Math.round(costSmooth(draft.n))}" oninput="matchBudget(this.value)"></label>
+    <label>Target quality (Spearman)<input type="range" min="0" max="0.45" step="0.001" value="${expectedRho(p,draft.design).rho}" oninput="matchQuality(this.value)" style="width:100%"></label></div>
+    <div id="budgetResult" class="stats" style="margin:20px 0"></div>
+    <details class="note"><summary>Compare library designs</summary><div id="designRows" class="grid3 body"></div></details>
+    <details class="note"><summary>Model evidence & budget guides</summary><div class="body">
+      <svg id="curve" viewBox="0 0 520 300" role="img" aria-label="Learning curve"></svg>
+      <div id="guideReadout"></div><dl class="kv" id="readout"></dl>
+    </div></details><details class="note"><summary>What to expect</summary><div id="verdict" class="body"></div></details>
+    <div class="wizfoot"><button onclick="showStage(1)">← Protein</button><span class="spacer"></span>
+      <button class="primary big" onclick="showStage(3)">Review order →</button></div>`;
   drawCurve();
   renderDesignRows();
   updateReadout();
@@ -574,55 +628,37 @@ function drawCurve() {
      Drag vertically to set a target Spearman, horizontally to set a size.`;
 }
 
+function matchBudget(value) {
+  const budget = Number(value), p = PROTEINS[draft.protein];
+  const options = p.designs.map((d,i)=>({i, cost:costSmooth(Math.max(MIN_ORDER,4**d.k)),rho:expectedRho(p,d).rho})).filter(x=>x.cost<=budget).sort((a,b)=>b.rho-a.rho || a.cost-b.cost);
+  if (!options.length) { document.getElementById('budgetResult').innerHTML='<p>No library fits this budget. Increase your budget to see available designs.</p>'; return; }
+  chooseDesign(options[0].i);
+}
+function matchQuality(value) {
+  const p = PROTEINS[draft.protein], target = Number(value);
+  const options = p.designs.map((d,i)=>({i,cost:costSmooth(Math.max(MIN_ORDER,4**d.k)),rho:expectedRho(p,d).rho})).filter(x=>x.rho>=target).sort((a,b)=>a.cost-b.cost);
+  if (!options.length) { document.getElementById('budgetResult').innerHTML='<p>This quality is beyond the available estimates. Lower your target.</p>'; return; }
+  chooseDesign(options[0].i);
+  document.getElementById('budgetInput').value=Math.round(options[0].cost);
+}
 function renderDesignRows() {
   const p = PROTEINS[draft.protein];
   const tb = document.getElementById("designRows");
   if (!tb) return;
-  tb.innerHTML = p.designs.map((d, i) => {
-    const variants = 4 ** d.k;
-    const e = expectedRho(p, d);
-    // both guides cut the same table: the vertical one by size, the horizontal one by quality
-    const tooBig = variants > guides.n;
-    const tooWeak = guides.rho != null && e.rho < guides.rho;
-    const sel = draft.design === d;
-    const why = tooBig ? `above the ${guides.n.toLocaleString("en-US")} guide`
-              : tooWeak ? `below the ${guides.rho.toFixed(3)} target` : "";
-    return `<tr class="clickable ${sel ? "sel" : ""} ${(tooBig || tooWeak) ? "dim" : ""}"
-             onclick="chooseDesign(${i})" title="${why}">
-      <td><code>${esc(d.tmpl)}</code>
-          <div class="tiny">${d.loop} loop · ${d.bulge} bulge${why ? " · " + why : ""}</div></td>
-      <td>${d.k}</td>
-      <td>${variants.toLocaleString("en-US")}</td>
-      <td>${(d.inWindow * 100).toFixed(1)}%</td>
-      <td>${Math.round(e.usable).toLocaleString("en-US")}</td>
-      <td>${d.cells}</td>
-      <td>${d.effCells.toFixed(2)}${d.effCells < 3 ? ' <span class="pill stub">thin</span>' : ""}</td>
-      <td>${e.rho.toFixed(3)}${e.extrapolated ? '<span class="muted">*</span>' : ""}</td>
-      <td>${eur(costSmooth(Math.max(variants, MIN_ORDER)))}</td>
-      <td>${eur(costFlat(Math.max(variants, MIN_ORDER)))}</td>
-      <td>${sel ? "✓" : ""}</td>
-    </tr>`;
-  }).join("")
-  + `<tr><td colspan="11" class="tiny" style="text-align:left;border-bottom:none">
-       <b>cells</b> = distinct anatomy cells the folded library lands in;
-       <b>behaves like</b> = inverse Simpson over them, i.e. how many it effectively has once
-       concentration is counted. The existing library spans 112. A 65,536-variant design that
-       behaves like 3 cells is not 65,536 independent labels, which is why the next column is a
-       ceiling and not a prediction.
-       <span class="muted">*</span> also read beyond the measured range. Dimmed rows fall
-       outside a guide.</td></tr>`;
+  tb.innerHTML = p.designs.map((d,i) => {
+    const n = Math.max(MIN_ORDER,4 ** d.k), est = expectedRho(p,d);
+    return `<button class="pick ${draft.design === d ? 'on' : ''}" aria-pressed="${draft.design === d}" onclick="chooseDesign(${i})">
+      <span class="pick-h">${(4 ** d.k).toLocaleString('en-US')} variants</span>
+      <p>${d.loop} loop · ${d.bulge} bulge positions</p>
+      <div class="stat"><b>${eur(costSmooth(n))}</b><span>Estimated cost · smooth model</span></div>
+      <p>Score ceiling ≤ ${est.rho.toFixed(3)}${est.extrapolated ? ' (extrapolated)' : ''}<br>${(d.inWindow*100).toFixed(1)}% in tolerated anatomy</p>
+      <b>${draft.design === d ? '✓ Selected' : 'Select library'}</b></button>`;
+  }).join('');
 }
-
 function chooseDesign(i) {
   draft.design = PROTEINS[draft.protein].designs[i];
   draft.n = Math.max(MIN_ORDER, 4 ** draft.design.k);
-  renderDesignRows();
-  updateReadout();
-  const root = document.getElementById("view");
-  root.querySelector("#s3").classList.add("on");
-  const s3 = root.querySelector("#step3");
-  s3.classList.remove("hidden");
-  mountStep3(s3);
+  renderDesignRows(); updateReadout();
 }
 
 function updateReadout() {
@@ -647,6 +683,8 @@ function updateReadout() {
     <dt>zero-shot today</dt><dd>${p.zeroShot.toFixed(3)}</dd>
     <dt>ceiling after order</dt><dd>&le; ${expected.toFixed(3)}</dd>
     <dt>replicate ceiling</dt><dd>${CEILING.toFixed(3)}</dd>`;
+  const summary = document.getElementById('budgetResult');
+  if (summary) summary.innerHTML = `<div class="stat hero"><b>${eur(costSmooth(order))}</b><span>Estimated budget</span></div><div class="stat hero"><b>≤ ${expected.toFixed(3)}</b><span>Quality ceiling · not guaranteed</span></div><div class="stat hero"><b>+${(expected-p.zeroShot).toFixed(3)}</b><span>Potential improvement</span></div>`;
   const gain = expected - p.zeroShot;
   const v = document.getElementById("verdict");
   const target = guides.rho;
@@ -680,7 +718,7 @@ function mountStep3(host) {
   const variants = 4 ** d.k, order = Math.max(variants, MIN_ORDER);
   host.innerHTML = `
     <div class="card">
-      <h2>Order template</h2>
+      <h2 class="stage-h">Your library is ready</h2><p>${esc(draft.customName || p.name)}</p>
       <p class="tiny" style="margin:0 0 10px">This is the string the vendor needs.
         <span style="color:var(--s2)">*</span> = randomised position,
         <span style="color:var(--fg-3)">grey</span> lower stem,
@@ -691,15 +729,15 @@ function mountStep3(host) {
         <dt>library size</dt><dd>${order.toLocaleString("en-US")} (4<sup>${d.k}</sup>)</dd>
         <dt>cost</dt><dd>${eur(costSmooth(order))} – ${eur(costFlat(order))}</dd>
       </dl>
-      <p class="tiny" style="margin-top:12px"><b>Why these positions.</b> Katz et al. mutate single
+      <details class="note"><summary>Why these positions?</summary><p class="body"> Katz et al. mutate single
         nucleotides only in the loop and the bulge; in the stems they use di-nucleotide mutations
         that preserve pairing. A <code>*</code> is an independent position and cannot express
         “make the partner complementary”, so wildcards never go on paired positions — randomising
         four stem base pairs leaves only 1.5% of the library folded. ${p.name} has
         <b>${p.anatomy.unpaired} unpaired positions</b>, which is why ${d.k} wildcards
-        ${d.k > p.anatomy.unpaired ? "require lengthening the loop" : "fit without touching a stem"}.</p>
-      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="primary" onclick="createExperiment()">Create experiment</button>
+        ${d.k > p.anatomy.unpaired ? "require lengthening the loop" : "fit without touching a stem"}.</p></details>
+      <p class="lead">Creates a saved experiment for vendor ordering. No payment is taken and no order is sent.</p><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="showStage(2)">← Library</button><button class="primary big" onclick="createExperiment()">Buy · prepare order</button>
         <button onclick="navigator.clipboard&&navigator.clipboard.writeText('${d.tmpl}')">Copy template</button>
       </div>
     </div>`;
@@ -708,7 +746,7 @@ function mountStep3(host) {
 function createExperiment() {
   const p = PROTEINS[draft.protein], d = draft.design;
   const id = "exp-" + String(EXPS.length + 1).padStart(3, "0");
-  EXPS.unshift({ id, name: `${p.name} hold-out, ${d.k} wildcards`, protein: draft.protein,
+  EXPS.unshift({ id, name: `${draft.customName || p.name} library`, protein: draft.protein,
     status: "designed", design: {loop: d.loop, bulge: d.bulge, k: d.k},
     n: Math.max(4 ** d.k, MIN_ORDER), created: new Date().toISOString().slice(0, 10),
     achieved: null, note: "" });
@@ -788,6 +826,25 @@ function simulate(id) {
   render();
 }
 
+function viewPredict() {
+  return el(`<h1>Try a prediction</h1><p class="lead">Explore a protein–RNA pair.</p><div class="card">
+    <label>Protein<input id="predictionProtein" type="text" list="proteinExamples" placeholder="Protein name, e.g. MS2"></label>
+    <datalist id="proteinExamples"><option value="MS2"><option value="PP7"><option value="Qb"></datalist>
+    <label style="display:block;margin-top:24px">RNA sequence<input id="rnaIn" type="text" placeholder="ACGU…"></label>
+    <button class="primary big" style="margin-top:24px" onclick="runPrediction()">Predict binding</button>
+    <div id="predOut" style="margin-top:24px"></div></div>`);
+}
+function runPrediction() {
+  const key = document.getElementById('predictionProtein').value.trim();
+  const raw = document.getElementById('rnaIn').value.trim().toUpperCase();
+  const out = document.getElementById('predOut');
+  if (!key || !/^[ACGUT]+$/.test(raw) || raw.length < 4) {
+    out.innerHTML='<p>Enter a protein and an RNA sequence of at least four A, C, G or U bases.</p>'; return;
+  }
+  if (!PROTEINS[key]) { out.innerHTML='<p>Protein accepted for the POC. Model inference for this protein is not connected yet.</p>'; return; }
+  predict(key);
+}
+
 function predict(key) {
   const p = PROTEINS[key];
   const raw = (document.getElementById("rnaIn").value || "").toUpperCase()
@@ -842,5 +899,6 @@ function predict(key) {
     </div>`;
 }
 </script>
+<nav class="bottom-nav" aria-label="Main navigation"><button onclick="go('#/')">Home</button><button onclick="go('#/new')">Create</button><button onclick="go('#/predict')">Predict</button></nav>
 </body>
 </html>
